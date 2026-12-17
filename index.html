@@ -527,7 +527,7 @@ function vPatient(){
   return `<button class="lnk" data-act="go" data-v="pazienti">← Tutti i pazienti</button>
   <div class="phead"><div><h2><span class="av" style="background:${AREA_COL[p.area]||'#4b5d63'}">${esc((p.code.match(/\d+/)||[p.code.slice(0,2)])[0].slice(-3))}</span>${esc(p.code)}</h2><p>${esc([p.problem,p.area,p.side&&p.side!=='—'?'lato '+p.side:''].filter(Boolean).join(' · '))}</p>
   <p class="mut small">${p.start?'In carico dal '+esc(fd(p.start)):''}${p.goal?' · Obiettivo: '+esc(p.goal):''}${p.archived?' · Dimesso':''}${p.demo?' · Dati di esempio':''}</p>${p.note?`<p class="small" style="margin-top:4px">${esc(p.note)}</p>`:''}</div>
-  <div class="acts"><button class="btn pri" data-act="newS">Nuova seduta</button><button class="btn" data-act="report">Condividi PDF</button><button class="btn" data-act="editP">Modifica</button><button class="btn" data-act="archP">${p.archived?'Riprendi in cura':'Dimetti'}</button><button class="btn ghost" data-act="delP">Elimina</button></div></div>
+  <div class="acts"><button class="btn pri" data-act="newS">Nuova seduta</button><button class="btn" data-act="report">Condividi PDF</button><button class="btn" data-act="scheda">Scheda esercizi</button><button class="btn" data-act="editP">Modifica</button><button class="btn" data-act="archP">${p.archived?'Riprendi in cura':'Dimetti'}</button><button class="btn ghost" data-act="delP">Elimina</button></div></div>
   ${ss.length?`<div class="kpis">
    <div class="kpi"><span class="mut small">Sedute</span><b>${ss.length}</b><span class="mut small">dal ${esc(fds(first.date))}</span></div>
    <div class="kpi"><span class="mut small">Dolore a inizio seduta</span><b>${fmt(pre[pre.length-1]?.painPre)}</b>${dP!=null?`<span class="small ${dP<0?'up':dP>0?'down':''}">${dP<0?'':'+'}${fmt(dP)} rispetto alla prima</span>`:''}</div>
@@ -762,7 +762,7 @@ async function addPhoto(name,file){
 }
 function vidThumb(file){return new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(file);let done=false;const end=r=>{if(done)return;done=true;URL.revokeObjectURL(u);ok(r)};
   v.muted=true;v.playsInline=true;v.preload='metadata';v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){end({})}};
-  v.onseeked=()=>{try{end({thumb:toJpeg(v,240,.7).url(),dur:v.duration})}catch(e){end({dur:v.duration})}};v.onerror=()=>end({});setTimeout(()=>end({}),6000);v.src=u})}
+  v.onseeked=()=>{try{end({thumb:toJpeg(v,480,.72).url(),dur:v.duration})}catch(e){end({dur:v.duration})}};v.onerror=()=>end({});setTimeout(()=>end({}),6000);v.src=u})}
 async function addVideo(name,file){const t=await vidThumb(file);await mPut({id:uid(),ex:exKey(name),type:'vid',mime:file.type||'video/mp4',size:file.size,thumb:t.thumb||'',dur:t.dur||null,created:new Date().toISOString()},file)}
 const thumbHtml=(m,i,n)=>`<button type="button" class="th" data-act="mView" data-n="${esc(n)}" data-k="${i}" aria-label="${m.type==='vid'?'Video':'Foto'} ${i+1}">${m.thumb?`<img src="${m.thumb}" alt="">`:`<span>${m.type==='vid'?'Video':'Foto'}</span>`}${m.type==='vid'?'<i class="play" aria-hidden="true"></i>':''}</button>`;
 
@@ -849,7 +849,10 @@ function PDF(){
   const col=h=>{const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ')};
   const f=n=>(+n).toFixed(2);
   const d={W,H,M,y:M,cw:W-2*M};
-  d.newPage=()=>{cur=[];pages.push(cur);d.y=M};
+  const imgs=[];
+  d.newPage=()=>{cur=[];cur.ann=[];pages.push(cur);d.y=M};
+  d.img=(x,y,w,h,im)=>{let k=imgs.indexOf(im);if(k<0){imgs.push(im);k=imgs.length-1}cur.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(H-y-h)} cm /Im${k} Do Q`)};
+  d.link=(x,y,w,h,url)=>cur.ann.push(`<< /Type /Annot /Subtype /Link /Rect [${f(x)} ${f(H-y-h)} ${f(x+w)} ${f(H-y)}] /Border [0 0 0] /A << /S /URI /URI (${pdfEnc(url)}) >> >>`);
   d.tw=(s,sz=10,b=0)=>[...prep(s)].reduce((a,c)=>a+cwid(c,b),0)*sz/1000;
   d.text=(x,y,s,sz=10,b=0,c='#1b2a2e')=>{const t=prep(s);if(t)cur.push(`BT /F${b?2:1} ${sz} Tf ${col(c)} rg ${f(x)} ${f(H-y)} Td (${pdfEnc(t)}) Tj ET`)};
   d.textR=(x,y,s,sz,b,c)=>d.text(x-d.tw(s,sz,b),y,s,sz,b,c);
@@ -893,7 +896,9 @@ function PDF(){
   d.out=(title,foot)=>{
     pages.forEach((pg,i)=>{cur=pg;d.line(M,H-30,W-M,H-30,'#cfd9db',.5);d.text(M,H-18,foot,7.5,0,'#6b7c80');d.textR(W-M,H-18,'Pagina '+(i+1)+' di '+pages.length,7.5,0,'#6b7c80')});
     const o=[null,'<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
-    pages.forEach(pg=>{const pi=o.length,st=pg.join('\n');kids.push(pi+' 0 R');o.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pi+1} 0 R >>`);o.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`)});
+    const ib=o.length;imgs.forEach(im=>{let b='';for(let i=0;i<im.bytes.length;i+=8192)b+=String.fromCharCode.apply(null,im.bytes.subarray(i,i+8192));o.push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n${b}\nendstream`)});
+    const xo=imgs.length?' /XObject << '+imgs.map((_,k)=>'/Im'+k+' '+(ib+k)+' 0 R').join(' ')+' >>':'';
+    pages.forEach(pg=>{const pi=o.length,st=pg.join('\n'),an=pg.ann.map((_,k)=>(pi+2+k)+' 0 R');kids.push(pi+' 0 R');o.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${pi+1} 0 R${an.length?' /Annots ['+an.join(' ')+']':''} >>`);o.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);pg.ann.forEach(a=>o.push(a))});
     o[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
     const info=o.length;o.push(`<< /Title (${pdfEnc(prep(title))}) /Producer (Diario clinico) /CreationDate (D:${today().replace(/-/g,'')}) >>`);
     let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];
@@ -995,6 +1000,78 @@ async function sendPdf(share){
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(!share)toast('PDF scaricato');
 }
 
+/* ---------- scheda esercizi per il paziente (PDF) ---------- */
+const CK='diario-clinico-contatti';
+const SCH_DEF='Esegui gli esercizi con calma e controllo, senza trattenere il respiro. Un fastidio lieve durante gli esercizi va bene se non supera 3–4 su 10 e il giorno dopo torna come prima. Se il dolore aumenta molto, dura fino al giorno dopo o compaiono sintomi nuovi, sospendi e contattami.';
+const PIMG={};
+async function pdfImg(m){
+  if(PIMG[m.id])return PIMG[m.id];
+  return PIMG[m.id]=(async()=>{try{let src;
+    if(m.type==='img'){const b=await mGet(m.id);if(!b)return null;const u=URL.createObjectURL(b);try{src=await loadImg(u)}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}}
+    else if(m.thumb)src=await loadImg(m.thumb);else return null;
+    const j=toJpeg(src,m.type==='img'?800:480,.8),bl=await j.blob();return {bytes:new Uint8Array(await bl.arrayBuffer()),w:j.w,h:j.h,vid:m.type==='vid'}}catch(e){return null}})();
+}
+function schedaForm(p){
+  const ss=sessOf(p.id).filter(s=>(s.ex||[]).length);
+  if(!ss.length){toast('Registra prima una seduta con degli esercizi');return}
+  let sign='',cont='';try{sign=localStorage.getItem(SK)||'';cont=localStorage.getItem(CK)||''}catch(e){}
+  const last=ss[ss.length-1];
+  F={kind:'scheda',pid:p.id,sid:last.id,sel:last.ex.map(()=>true),freq:'',msg:SCH_DEF,photos:true,sign,cont};
+  drawSchedaForm();openSheet();
+}
+function schEx(){const s=S.sessions[F.sid];return s?s.ex||[]:[]}
+function drawSchedaForm(){
+  const p=S.patients[F.pid],ss=sessOf(F.pid).filter(s=>(s.ex||[]).length),ex=schEx();
+  if(F.sel.length!==ex.length)F.sel=ex.map(()=>true);
+  ex.forEach(e=>mediaOf(e.name).filter(m=>m.type==='img'||m.thumb).slice(0,2).forEach(pdfImg));
+  shc.innerHTML=`<h2>Scheda esercizi · ${esc(p?.code||'')}</h2>
+  <form id="schf" style="display:grid;gap:16px" onsubmit="return false">
+  <label>Esercizi della seduta del<select id="sc-sid" data-f="sid" data-sredraw="1">${ss.slice().reverse().map(s=>`<option value="${esc(s.id)}" ${s.id===F.sid?'selected':''}>${esc(fd(s.date))} · ${s.ex.length} esercizi</option>`).join('')}</select></label>
+  <fieldset><legend>Esercizi da inserire</legend><div style="display:grid;gap:6px">${ex.map((e,j)=>{const md=mediaOf(e.name),mt=exMeta(e.name);return `<label class="chk"><input type="checkbox" data-sel="${j}" ${F.sel[j]?'checked':''}> <span>${esc(e.name)} <span class="mut small">${esc(exTxt(e))}${md.length?' · '+md.length+' foto/video':''}${mt?.cues?' · indicazioni':''}${mt?.link?' · link':''}</span></span></label>`}).join('')}</div>
+   <label class="chk"><input type="checkbox" data-chk="photos" ${F.photos?'checked':''}> Inserisci le foto (fino a 2 per esercizio)</label>
+   <p class="small mut">Foto, indicazioni e link si aggiungono dalla libreria (pagina Esercizi). I video salvati nell'app compaiono solo come immagine: per farli vedere a casa serve un link.</p></fieldset>
+  <label>Nome sulla scheda (facoltativo)<input id="sc-name" placeholder="Il nome del paziente: non viene salvato" autocomplete="off"></label>
+  <label>Quando farli<input id="sc-freq" data-f="freq" value="${esc(F.freq)}" placeholder="Es. 3 volte a settimana, a giorni alterni"></label>
+  <label>Indicazioni generali<textarea id="sc-msg" data-f="msg" style="min-height:120px">${esc(F.msg)}</textarea></label>
+  <div class="two"><label>Fisioterapista<input id="sc-sign" data-f="sign" value="${esc(F.sign)}" placeholder="Nome e qualifica"></label><label>Contatti<input id="sc-cont" data-f="cont" value="${esc(F.cont)}" placeholder="Telefono o mail dello studio"></label></div>
+  <div class="foot"><button type="button" class="btn" data-act="close">Annulla</button><button type="button" class="btn" data-act="schDl">Scarica PDF</button><button type="button" class="btn pri" data-act="schSh">Condividi</button></div></form>`;
+}
+async function buildScheda(p,o){
+  const ex=schEx().filter((_,j)=>o.sel[j]),M=40,d=PDF(),pics={};
+  if(o.photos)for(const e of ex){const l=[];for(const m of mediaOf(e.name).filter(m=>m.type==='img'||m.thumb).slice(0,2)){const im=await pdfImg(m);if(im)l.push(im)}pics[e.name]=l}
+  d.newPage();
+  d.rect(0,0,d.W,78,RC.c1);d.text(M,36,'Il tuo programma di esercizi',19,1,'#ffffff');
+  d.text(M,57,[o.name?o.name:'',o.date?'dal '+fd(o.date):''].filter(Boolean).join(' · '),10.5,0,'#d6ecec');
+  d.y=98;
+  if(o.freq.trim())d.kv([['Quando farli',o.freq.trim()]]);
+  if(o.msg.trim())d.box('Indicazioni generali',o.msg.trim());
+  ex.forEach((e,k)=>{
+    const mt=exMeta(e.name),im=pics[e.name]||[],gw=(d.cw-12)/2;
+    const ih=im.length?Math.min(170,Math.max(...im.map(x=>gw*x.h/x.w))):0;
+    d.ensure(40+(ih?ih+10:0));d.y+=6;
+    d.dot(M+10,d.y+9,10,RC.c1);d.text(M+10-d.tw(String(k+1),10,1)/2,d.y+12.5,String(k+1),10,1,'#ffffff');
+    d.text(M+28,d.y+13,e.name,13,1);d.y+=24;
+    const dose=[e.sets&&e.reps?e.sets+' serie da '+e.reps+(/^\d+$/.test(String(e.reps).trim())?' ripetizioni':''):e.sets?e.sets+' serie':e.reps?e.reps+(/^\d+$/.test(String(e.reps).trim())?' ripetizioni':''):'',e.kg!==''&&e.kg!=null?'carico '+fmt(num(e.kg))+' kg':''].filter(Boolean).join(' · ');
+    if(dose)d.para(dose,{b:1,c:RC.c1,ind:28,gap:2});
+    if(e.note)d.para(e.note,{ind:28,gap:2});
+    if(im.length){let x=M;im.forEach(i=>{let w=gw,h=gw*i.h/i.w;if(h>ih){h=ih;w=ih*i.w/i.h}d.img(x,d.y+4,w,h,i);if(i.vid){d.text(x+6,d.y+4+h-6,'fotogramma del video',7,1,'#ffffff')}x+=w+12});d.y+=ih+10}
+    if(mt?.cues)d.para(mt.cues,{ind:0,gap:2});
+    if(mt?.link){d.ensure(14);const t='Guarda il video: '+mt.link,lines=d.wrap(t,d.cw,9);lines.forEach((l,j)=>{d.ensure(13);d.text(M,d.y+9,l,9,j?0:1,'#0b5d63');d.link(M,d.y,Math.min(d.cw,d.tw(l,9,j?0:1)),12,mt.link);d.y+=12.5});d.y+=2}
+    d.y+=4;d.line(M,d.y,M+d.cw,d.y,'#e3eaeb',.6);d.y+=4;
+  });
+  d.y+=8;const who=[o.sign,o.cont].filter(Boolean).join(' · ');
+  if(who)d.para('Per dubbi o se qualcosa non va: '+who,{b:1});
+  return d.out('Programma di esercizi','Programma di esercizi'+(o.sign?' · '+o.sign:'')+' · '+fd(today()));
+}
+async function sendScheda(share){
+  const p=S.patients[F.pid];if(!p)return;
+  if(!F.sel.some(Boolean)){toast('Scegli almeno un esercizio');return}
+  try{localStorage.setItem(SK,F.sign||'');localStorage.setItem(CK,F.cont||'')}catch(e){}
+  const name=($('#sc-name')?.value||'').trim();
+  let bytes;try{bytes=await buildScheda(p,{...F,name,date:S.sessions[F.sid]?.date,sign:(F.sign||'').trim(),cont:(F.cont||'').trim()})}catch(e){console.error(e);toast('Non sono riuscito a creare il PDF');return}
+  await saveBlob(new Blob([bytes],{type:'application/pdf'}),'esercizi-'+(name?name.replace(/[^\wÀ-ÿ-]+/g,'_'):p.code.replace(/[^\w-]+/g,'_'))+'-'+today()+'.pdf',share);
+}
+
 /* ---------- dati di esempio ---------- */
 async function demo(){
   const t=today(),mk=(code,problem,area,side,start,goal)=>({id:uid(),code,problem,area,side,start,goal,note:'',archived:false,demo:true,createdAt:new Date().toISOString()});
@@ -1070,6 +1147,9 @@ document.addEventListener('click',async e=>{
   case 'vNav':{const n=mediaOf(VW.name).length;VW.k=(VW.k+(+b.dataset.v)+n)%n;drawViewer();break}
   case 'mDel':{if(!confirm('Eliminare questo file dalla libreria?'))break;await mDel(id);drawExDet();render();toast('File eliminato');break}
   case 'expZ':zipMedia();break;
+  case 'scheda':if(p)schedaForm(p);break;
+  case 'schSh':await sendScheda(true);break;
+  case 'schDl':await sendScheda(false);break;
   case 'report':if(p)reportForm(p);break;
   case 'pdfSh':await sendPdf(true);break;
   case 'pdfDl':await sendPdf(false);break;
@@ -1117,6 +1197,7 @@ shc.addEventListener('input',e=>{
   const t=e.target;if(!F)return;setTimeout(saveDraft,0);
   if(t.value==='__altro')return;
   if(t.dataset.sec){F.secs[t.dataset.sec]=t.checked;return}
+  if(t.dataset.sel!=null){F.sel[+t.dataset.sel]=t.checked;return}
   if(t.dataset.chk){F[t.dataset.chk]=t.checked;return}
   if(t.dataset.f){F[t.dataset.f]=t.dataset.f==='glob'?(t.value===''?null:+t.value):t.value}
   else if(t.dataset.scale){const k=t.dataset.scale;F[k]=+t.value;$('#o-'+k).textContent=t.value;$('#sc-'+k).classList.remove('unset')}
@@ -1136,6 +1217,7 @@ shc.addEventListener('change',async e=>{
     else{const r=F[t.dataset.row][+t.dataset.i];r[t.dataset.k]='';r.custom=true;redrawRows(ROWKEY[t.dataset.row])}
     const n=$('#'+t.id);if(n)n.focus();return}
   if(t.dataset.redraw){F[t.dataset.f]=t.value;drawPatientForm();return}
+  if(t.dataset.sredraw){F.sid=t.value;F.sel=[];drawSchedaForm();return}
   if(t.dataset.qi!=null){const i=+t.dataset.qi,q=F.qs[i],c=CALC[q.name];q.items[+t.dataset.j]=t.value===''?null:+t.value;
     if(!multi(q.name)){const v=c.out(q.items)[0][1];q.score=v==null?'':String(r1(v));const sc=$('#q-'+i+'-score');if(sc)sc.value=q.score}
     $('#q-'+i+'-calc').innerHTML=calcOut(q);return}
@@ -1186,7 +1268,7 @@ function start(d){
   if(d.view)S.view=d.view;if(d.pid)S.pid=d.pid;
   const h=location.hash.slice(1);if(!d.view&&['pazienti','esercizi','backup'].includes(h))S.view=h;
   render();
-  init().then(()=>{if(d.draft&&!F){F=d.draft;if(F.kind==='patient')drawPatientForm();else if(F.kind==='report')drawReportForm();else if(F.kind==='exdet')drawExDet();else drawSessionForm();openSheet()}});
+  init().then(()=>{if(d.draft&&!F){F=d.draft;if(F.kind==='patient')drawPatientForm();else if(F.kind==='report')drawReportForm();else if(F.kind==='exdet')drawExDet();else if(F.kind==='scheda')drawSchedaForm();else drawSessionForm();openSheet()}});
 }
 let saved={};try{saved=JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){}
 start(saved);
