@@ -146,6 +146,10 @@ fieldset{background:var(--card);border-color:transparent;box-shadow:var(--sh),va
 .sh{background:var(--bg)}
 .row{background:var(--bg);border-color:transparent}
 .nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.crit{display:grid;gap:6px}.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.seg{display:flex;gap:4px}.seg button{min-height:40px;min-width:62px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true][data-v="0"]{background:var(--c1);border-color:var(--c1);color:var(--card)}.seg button[aria-pressed=true][data-v="1"]{background:var(--c3);border-color:var(--c3);color:var(--card)}.seg button[aria-pressed=true][data-v="2"]{background:var(--c2);border-color:var(--c2);color:var(--card)}
+@media (max-width:480px){.cr{grid-template-columns:minmax(0,1fr)}.seg button{flex:1}}
 .nums button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:16px;cursor:pointer}
 .nums button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--card)}
 .scale .top span{font-weight:600;font-size:15px}
@@ -229,7 +233,7 @@ const PROBLEMS={
  'Generale':['Fibromialgia','Dolore cronico diffuso','Decondizionamento','Osteoporosi','Post operatorio','Prevenzione infortuni']};
 const GOALS=['Ridurre il dolore','Camminare senza dolore','Salire e scendere le scale','Autonomia nelle attività quotidiane','Ritorno al lavoro','Ritorno alla corsa','Ritorno allo sport','Migliorare la forza','Migliorare la mobilità','Migliorare l\'equilibrio','Dormire senza dolore','Prevenire le recidive'];
 const AREA_COL={'Ginocchio':'#0b5d63','Anca':'#2f6fb0','Caviglia e piede':'#7a5bb5','Spalla':'#c4401c','Gomito, polso e mano':'#b5651d','Rachide lombare':'#2e7d4f','Rachide cervicale e dorsale':'#9a3f74','Core':'#55606e','Sport e pliometria':'#c0392b','Generale':'#4b5d63'};
-const ROWKEY={ex:'ex',tests:'t',qs:'q'};
+const ROWKEY={ex:'ex',tests:'t',qs:'q',mov:'m'};
 function pick(id,attrs,groups,value,ph,custom){
   const all=groups.flatMap(g=>g[1]),other=custom||(value&&!all.includes(value));
   if(other)return `<input id="${id}" ${attrs} value="${esc(value)}" placeholder="Scrivi…"><button type="button" class="lnk small" data-act="unc" data-pid="${id}" style="justify-self:start">Scegli dall'elenco</button>`;
@@ -246,16 +250,38 @@ const TESTS=[
 ['Single leg squat (qualità)','qual'],['Step down (qualità)','qual'],['Arco doloroso','qual'],['Valutazione del cammino','qual'],['Test di Lachman','qual'],['Test di Neer','qual']
 ].map(([name,unit])=>({name,unit:unit==='qual'?'':unit,kind:unit==='qual'?'l':'q',grp:unit==='qual'?'Qualitativi':unit==='kg'?'Forza (dinamometro)':unit==='°'?'Mobilità (ROM)':'Funzionali'}));
 const testGroups=()=>['Forza (dinamometro)','Funzionali','Mobilità (ROM)','Qualitativi'].map(g=>[g,TESTS.filter(t=>t.grp===g).map(t=>t.name)]);
+const MOVGEN=['Allineamento dei segmenti','Controllo del tronco','Controllo del bacino','Simmetria tra i lati','Fluidità e ritmo','Ampiezza del movimento'];
+const MOV=[
+['Squat bilaterale','Arto inferiore',['Talloni che si sollevano','Ginocchia che cedono in valgo','Tronco troppo inclinato in avanti','Perdita della lordosi in basso (retroversione)','Spostamento laterale del carico','Profondità insufficiente','Movimento poco fluido o a scatti']],
+['Single leg squat','Arto inferiore',['Tronco inclinato o ruotato','Caduta o rotazione del bacino','Anca in adduzione e intrarotazione','Ginocchio medialmente al piede (valgo dinamico)','Piede che collassa in pronazione','Perdita di equilibrio o appoggio dell\'altro piede','Profondità o fluidità insufficiente']],
+['Step down laterale','Arto inferiore',['Uso delle braccia per l\'equilibrio','Tronco inclinato','Bacino non orizzontale','Ginocchio medialmente al secondo dito','Perdita di equilibrio','Discesa non controllata']],
+['Affondo / split squat','Arto inferiore',['Ginocchio anteriore in valgo','Tronco instabile o inclinato','Bacino che ruota o cade','Ginocchio oltre il controllo (spinta in avanti)','Perdita di equilibrio','Discesa non controllata']],
+['Atterraggio bipodalico da salto','Arto inferiore',['Atterraggio sui talloni o a piede piatto','Ginocchia in valgo all\'atterraggio','Atterraggio rigido (poca flessione di anca e ginocchio)','Tronco inclinato lateralmente','Atterraggio asimmetrico','Base d\'appoggio troppo larga o stretta','Rumore all\'impatto (atterraggio pesante)']],
+['Atterraggio monopodalico (hop)','Arto inferiore',['Ginocchio in valgo','Tronco inclinato','Caduta del bacino','Atterraggio rigido','Stabilizzazione lenta o appoggi aggiuntivi','Paura o esitazione prima del salto']],
+['Ponte monopodalico','Arto inferiore',['Caduta del bacino','Rotazione del bacino','Iperestensione lombare','Altezza non mantenuta','Crampo o dominanza degli ischiocrurali']],
+['Hip hinge / stacco','Rachide',['Flessione lombare','Ginocchia troppo flesse (diventa uno squat)','Carico sulle punte','Collo in iperestensione','Ritorno non controllato']],
+['Flessione del tronco in piedi','Rachide',['Ritmo lombo-pelvico alterato','Ritorno aiutandosi con le mani sulle cosce','Arco doloroso','Deviazione laterale','Movimento rallentato o di protezione']],
+['Sit to stand','Arto inferiore',['Uso delle mani','Ginocchia in valgo','Carico asimmetrico','Movimento a scatti','Discesa non controllata']],
+['Elevazione dell\'arto superiore','Spalla',['Scapola alata o discinetica','Spalla che sale in anticipo (shrug)','Compenso con il tronco (estensione lombare)','Arco doloroso','Ampiezza ridotta','Ritmo scapolo-omerale asimmetrico']],
+['Push-up / plank','Spalla',['Bacino che cede','Scapole alate','Testa e collo non allineati','Perdita del controllo lombare','Gomiti troppo aperti']],
+['Cammino','Globale',['Caduta del bacino (Trendelenburg)','Ridotta flessione del ginocchio','Spinta del piede ridotta','Passo asimmetrico','Zoppia antalgica','Oscillazione delle braccia ridotta']],
+['Corsa','Globale',['Appoggio troppo avanti (overstride)','Caduta del bacino controlaterale','Valgo dinamico','Impatto pesante e rumoroso','Rotazione del tronco eccessiva','Cadenza bassa']]
+].map(([name,area,crit])=>({name,area,crit}));
+const movCrit=n=>MOV.find(m=>norm(m.name)===norm(n))?.crit||MOVGEN;
+const movGroups=()=>['Arto inferiore','Rachide','Spalla','Globale'].map(a=>[a,MOV.filter(m=>m.area===a).map(m=>m.name)]);
+const movQ=m=>{const v=(m.crit||[]).filter(x=>x!=null);return v.length?Math.round(100-sum(v)/(2*v.length)*100):null};
+const MLEV=[[0,'Ok'],[1,'Lieve'],[2,'Marcato']];
+const movTxt=m=>{const cl=m.cl||movCrit(m.name),f=(m.crit||[]).map((v,j)=>v?cl[j]+(v===2?' (marcato)':' (lieve)'):'').filter(Boolean);return [m.side?m.side:'',movQ(m)!=null?'qualità '+movQ(m)+'%':'',m.pain!==''&&m.pain!=null?'dolore '+m.pain:'',f.join(', '),m.note].filter(Boolean).join(' · ')};
 const FEEL=['Meglio di prima','Uguale','Dolore aumentato','Più rigido','Più sciolto','Stanco','Fiducioso','Preoccupato'];
 const RESP=[['meglio','Meglio'],['uguale','Uguale'],['peggio','Peggio']];
 const GLOB=[[3,'+3 molto meglio'],[2,'+2 meglio'],[1,'+1 un po\' meglio'],[0,'0 invariato'],[-1,'−1 un po\' peggio'],[-2,'−2 peggio'],[-3,'−3 molto peggio']];
 const QS=[
 ['ODI – Oswestry Disability Index',0,100,'%','low'],['Roland-Morris (RMDQ)',0,24,'pt','low'],['NDI – Neck Disability Index',0,50,'pt','low'],
-['QuickDASH',0,100,'pt','low'],['DASH',0,100,'pt','low'],['SPADI',0,100,'pt','low'],
+['QuickDASH',0,100,'pt','low'],['DASH',0,100,'pt','low'],['SPADI',0,100,'pt','low'],['SPADI Dolore',0,100,'pt','low'],['SPADI Disabilità',0,100,'pt','low'],
 ['KOOS Dolore',0,100,'pt','high'],['KOOS Sintomi',0,100,'pt','high'],['KOOS ADL',0,100,'pt','high'],['KOOS Sport',0,100,'pt','high'],['KOOS Qualità di vita',0,100,'pt','high'],['KOOS JR',0,100,'pt','high'],
 ['HOOS Dolore',0,100,'pt','high'],['HOOS Sintomi',0,100,'pt','high'],['HOOS ADL',0,100,'pt','high'],['HOOS Sport',0,100,'pt','high'],['HOOS Qualità di vita',0,100,'pt','high'],['HOOS JR',0,100,'pt','high'],
-['LEFS',0,80,'pt','high'],['PSFS (media)',0,10,'pt','high'],['FAAM ADL',0,100,'%','high'],['CAIT',0,30,'pt','high'],['VISA-A',0,100,'pt','high'],['VISA-P',0,100,'pt','high'],
-['STarT Back',0,9,'pt','low'],['TSK-17 – Tampa Scale of Kinesiophobia',17,68,'pt','low'],['PCS – Pain Catastrophizing Scale',0,52,'pt','low'],['PSEQ',0,60,'pt','high'],
+['LEFS',0,80,'pt','high'],['PSFS (media)',0,10,'pt','high'],['FAAM ADL',0,100,'%','high'],['FAAM Sport',0,100,'%','high'],['CAIT',0,30,'pt','high'],['VISA-A',0,100,'pt','high'],['VISA-P',0,100,'pt','high'],
+['STarT Back',0,9,'pt','low'],['STarT Back psicosociale',0,5,'pt','low'],['TSK-17 – Tampa Scale of Kinesiophobia',17,68,'pt','low'],['PCS – Pain Catastrophizing Scale',0,52,'pt','low'],['PSEQ',0,60,'pt','high'],
 ['TSK-13 (versione italiana breve)',13,52,'pt','low',5.5],['TSK-13 Evitamento attività',6,24,'pt','low',1.5],['TSK-13 Focus somatico',7,28,'pt','low',3.5],['TSK-11',11,44,'pt','low'],
 ['FABQ Attività fisica',0,24,'pt','low'],['FABQ Lavoro',0,42,'pt','low'],
 ['PCS Ruminazione',0,16,'pt','low'],['PCS Ingigantimento',0,12,'pt','low'],['PCS Impotenza',0,24,'pt','low'],
@@ -267,6 +293,7 @@ const qInfo=n=>QS.find(q=>norm(q.name)===norm(n));
 const qHint=q=>q?`Punteggio ${q.min}–${q.max}${q.unit==='%'?' %':''}, ${q.better==='low'?'più basso = meglio':'più alto = meglio'}`:'Scala non in elenco: inserisci il punteggio totale';
 const KOOSG=[['KOOS Sintomi','S',7],['KOOS Dolore','P',9],['KOOS ADL','A',17],['KOOS Sport','SP',5],['KOOS Qualità di vita','Q',4]];
 const KOOSALL='KOOS – calcolo dalle 42 risposte';
+const HOOSG=[['HOOS Sintomi','S',5],['HOOS Dolore','P',10],['HOOS ADL','A',17],['HOOS Sport','SP',4],['HOOS Qualità di vita','Q',4]];
 const r1=x=>Math.round(x*10)/10,sum=a=>a.reduce((s,x)=>s+x,0);
 const nums=n=>Array.from({length:n},(_,i)=>String(i+1));
 const allAns=(a,idx)=>idx.every(j=>a[j]!=null);
@@ -274,9 +301,30 @@ const sumIdx=(a,idx)=>allAns(a,idx)?sum(idx.map(j=>a[j])):null;
 const rng=n=>Array.from({length:n},(_,i)=>i);
 const band=(v,b)=>v==null?'':b.find(x=>v<=x[0])[1];
 const CALC={
+ 'Roland-Morris (RMDQ)':{lab:nums(24),lo:0,hi:1,opts:['No','Sì'],rule:'Per ogni frase: Sì se il paziente l\'ha barrata (vale 1), No se no. Il punteggio è il numero di Sì.',out:a=>[['Roland-Morris (RMDQ)',allAns(a,rng(24))?sum(a):null]]},
+ 'NDI – Neck Disability Index':{lab:nums(10).map(x=>'Sez. '+x),lo:0,hi:5,rule:'Ogni sezione 0–5 (prima frase = 0). Totale 0–50; se manca una sezione il totale viene riproporzionato sulle sezioni compilate (servono almeno 8 sezioni). Per avere la percentuale moltiplica per 2.',out:a=>{const v=a.filter(x=>x!=null);return [['NDI – Neck Disability Index',v.length>=8?sum(v)/(5*v.length)*50:null]]}},
+ 'DASH':{lab:nums(30),lo:1,hi:5,rule:'Le 30 domande principali, risposte 1–5 come sul modulo (i moduli facoltativi lavoro e sport/musica non entrano). Servono almeno 27 risposte su 30.',out:a=>{const v=a.filter(x=>x!=null);return [['DASH',v.length>=27?(sum(v)/v.length-1)*25:null]]}},
+ 'SPADI':{lab:[...nums(5).map(x=>'D'+x),...nums(8).map(x=>'F'+x)],lo:0,hi:10,rule:'D1–D5 = dolore, F1–F8 = disabilità, ogni voce 0–10. Ogni sottoscala è la somma divisa per il massimo possibile delle voci compilate, in percentuale; le voci "non applicabile" si lasciano vuote (al massimo una per sottoscala). Il totale usa tutte le voci compilate.',
+   out:a=>{const P=a.slice(0,5).filter(x=>x!=null),D=a.slice(5).filter(x=>x!=null),ok=P.length>=4&&D.length>=7;return [['SPADI',ok?sum([...P,...D])/(10*(P.length+D.length))*100:null],['SPADI Dolore',P.length>=4?sum(P)/(10*P.length)*100:null],['SPADI Disabilità',D.length>=7?sum(D)/(10*D.length)*100:null]]}},
+ 'HOOS – calcolo dalle 40 risposte':{lab:HOOSG.flatMap(([n,p,c])=>Array.from({length:c},(_,i)=>p+(i+1))),lo:0,hi:4,rule:'Ogni risposta 0–4, da sinistra a destra (0 = nessuno, 4 = estremo). S = sintomi e rigidità (5), P = dolore (10), A = attività quotidiane (17), SP = sport (4), Q = qualità di vita (4). Per ogni sottoscala sono ammesse fino a 2 risposte mancanti.',out:a=>koos(a,HOOSG)},
+ 'LEFS':{lab:nums(20),lo:0,hi:4,rule:'Risposte 0–4 (0 = difficoltà estrema o impossibile, 4 = nessuna difficoltà). Servono tutte le risposte.',out:a=>[['LEFS',sumIdx(a,rng(20))]]},
+ 'PSFS (media)':{lab:nums(5).map(x=>'Attività '+x),lo:0,hi:10,rule:'Da 3 a 5 attività scelte dal paziente, ognuna 0–10 (0 = impossibile, 10 = come prima del problema). Il punteggio è la media delle attività compilate. Scrivi le attività nelle note, così la volta dopo chiedi le stesse.',out:a=>{const v=a.filter(x=>x!=null);return [['PSFS (media)',v.length?sum(v)/v.length:null]]}},
+ 'FAAM ADL':{lab:nums(21),lo:0,hi:4,rule:'Risposte 0–4 (4 = nessuna difficoltà, 0 = impossibile). Le voci "non applicabile" si lasciano vuote. Punteggio = somma / (voci compilate × 4) × 100; servono almeno 19 risposte.',out:a=>{const v=a.filter(x=>x!=null);return [['FAAM ADL',v.length>=19?sum(v)/(4*v.length)*100:null]]}},
+ 'FAAM Sport':{lab:nums(8),lo:0,hi:4,rule:'Risposte 0–4 (4 = nessuna difficoltà, 0 = impossibile). Le voci "non applicabile" si lasciano vuote. Punteggio = somma / (voci compilate × 4) × 100; servono almeno 7 risposte.',out:a=>{const v=a.filter(x=>x!=null);return [['FAAM Sport',v.length>=7?sum(v)/(4*v.length)*100:null]]}},
+ 'CAIT':{lab:nums(9),lo:0,his:[5,4,3,3,3,3,4,3,2],rule:'Inserisci i punti della risposta come stampati sul modulo (non la posizione della risposta): massimo 5, 4, 3, 3, 3, 3, 4, 3, 2. Un modulo per lato. Servono tutte le risposte.',out:a=>[['CAIT',sumIdx(a,rng(9))]]},
+ 'VISA-A':{lab:nums(8),lo:0,his:[10,10,10,10,10,10,10,30],rule:'Inserisci i punti di ogni domanda come sul modulo: domande 1–7 fino a 10 punti, domanda 8 fino a 30 (parte A, B o C a seconda di come si allena il paziente). Servono tutte le risposte.',out:a=>[['VISA-A',sumIdx(a,rng(8))]]},
+ 'VISA-P':{lab:nums(8),lo:0,his:[10,10,10,10,10,10,10,30],rule:'Inserisci i punti di ogni domanda come sul modulo: domande 1–7 fino a 10 punti, domanda 8 fino a 30 (parte A, B o C). Servono tutte le risposte.',out:a=>[['VISA-P',sumIdx(a,rng(8))]]},
+ 'STarT Back':{lab:[...nums(8),'9 (fastidio)'],lo:0,hi:1,rule:'Domande 1–8: 1 = d\'accordo, 0 = non d\'accordo. Domanda 9: 1 solo se il paziente risponde "molto" o "estremamente", altrimenti 0. Sottoscala psicosociale = domande 5–9. Servono tutte le risposte.',
+   out:a=>[['STarT Back',sumIdx(a,rng(9))],['STarT Back psicosociale',sumIdx(a,[4,5,6,7,8])]],
+   info:a=>{const t=sumIdx(a,rng(9)),ps=sumIdx(a,[4,5,6,7,8]);return t==null?'':'Rischio '+(t<=3?'basso':ps>=4?'alto':'medio')}},
+ 'PSEQ-2':{lab:['1','2'],lo:0,hi:6,rule:'Due risposte 0–6 (0 = per niente sicuro, 6 = completamente sicuro). Servono entrambe.',out:a=>[['PSEQ-2',sumIdx(a,[0,1])]]},
+ 'Örebro breve (ÖMPSQ-SF)':{lab:nums(10),lo:0,hi:10,rule:'Inserisci il numero indicato dal paziente (0–10) per ogni domanda; per la domanda 1 (da quanto tempo ha dolore) il punteggio della categoria scelta, come sul modulo. Le domande 3, 4 e 8 vengono invertite in automatico (10 − risposta): controlla che il tuo modulo le preveda invertite. Servono tutte le risposte. Oltre 50 indica di solito rischio elevato.',
+   out:a=>[['Örebro breve (ÖMPSQ-SF)',allAns(a,rng(10))?sum(a.map((x,j)=>[2,3,7].includes(j)?10-x:x)):null]]},
+ 'PSQI':{lab:['C1 qualità','C2 latenza','C3 durata','C4 efficienza','C5 disturbi','C6 farmaci','C7 giornata'],lo:0,hi:3,rule:'Le 7 componenti 0–3, calcolate dalle risposte secondo il manuale del PSQI. Il totale va da 0 a 21; oltre 5 indica sonno di cattiva qualità.',out:a=>[['PSQI',sumIdx(a,rng(7))]],band:v=>v>5?'sonno scadente':'sonno buono'},
+ 'ISI – Insomnia Severity Index':{lab:nums(7),lo:0,hi:4,rule:'Risposte 0–4. Servono tutte le risposte.',out:a=>[['ISI – Insomnia Severity Index',sumIdx(a,rng(7))]],band:v=>band(v,[[7,'nessuna insonnia'],[14,'sottosoglia'],[21,'moderata'],[28,'grave']])},
  'QuickDASH':{lab:nums(11),lo:1,hi:5,rule:'Risposte 1–5 come sul modulo. Servono almeno 10 risposte su 11.',out:a=>{const v=a.filter(x=>x!=null);return [['QuickDASH',v.length>=10?(sum(v)/v.length-1)*25:null]]}},
  'ODI – Oswestry Disability Index':{lab:nums(10).map(x=>'Sez. '+x),lo:0,hi:5,rule:'Ogni sezione 0–5 (prima frase = 0). Punteggio calcolato sulle sezioni compilate.',out:a=>{const v=a.filter(x=>x!=null);return [['ODI – Oswestry Disability Index',v.length?sum(v)/(5*v.length)*100:null]]}},
- [KOOSALL]:{lab:KOOSG.flatMap(([n,p,c])=>Array.from({length:c},(_,i)=>p+(i+1))),lo:0,hi:4,rule:'Ogni risposta 0–4, da sinistra a destra (0 = nessuno, 4 = estremo). Per ogni sottoscala sono ammesse fino a 2 risposte mancanti.',out:a=>koos(a)},
+ [KOOSALL]:{lab:KOOSG.flatMap(([n,p,c])=>Array.from({length:c},(_,i)=>p+(i+1))),lo:0,hi:4,rule:'Ogni risposta 0–4, da sinistra a destra (0 = nessuno, 4 = estremo). Per ogni sottoscala sono ammesse fino a 2 risposte mancanti.',out:a=>koos(a,KOOSG)},
  'TSK-17 – Tampa Scale of Kinesiophobia':{lab:nums(17),lo:1,hi:4,rule:'Risposte 1–4 (1 = fortemente in disaccordo, 4 = fortemente d\'accordo). Gli item 4, 8, 12 e 16 vengono invertiti in automatico. Servono tutte le risposte.',out:a=>[['TSK-17 – Tampa Scale of Kinesiophobia',allAns(a,rng(17))?sum(a.map((x,j)=>[3,7,11,15].includes(j)?5-x:x)):null]]},
  'TSK-13 – calcolo dalle 13 risposte':{lab:[1,2,3,5,6,7,9,10,11,13,14,15,17].map((o,i)=>(i+1)+(o!==i+1?' ('+o+')':'')),lo:1,hi:4,rule:'Risposte 1–4 (1 = completo disaccordo, 4 = completo accordo); nessun item invertito. Tra parentesi il numero dell\'item nella versione a 17: controlla che corrisponda al tuo modulo. Evitamento attività = item originali 1, 2, 10, 13, 15, 17; Focus somatico = 3, 5, 6, 7, 9, 11, 14 (dalla scheda FisioScience, con il refuso dell\'item 14 corretto; da confrontare con lo studio TSK-I, Monticone 2010). Servono tutte le risposte.',
    out:a=>[['TSK-13 (versione italiana breve)',sumIdx(a,rng(13))],['TSK-13 Evitamento attività',sumIdx(a,[0,1,7,9,11,12])],['TSK-13 Focus somatico',sumIdx(a,[2,3,4,5,6,8,10])]]},
@@ -298,15 +346,15 @@ const CALC={
    out:a=>[['DASS-21 Depressione',[3,5,10,13,16,17,21]],['DASS-21 Ansia',[2,4,7,9,15,19,20]],['DASS-21 Stress',[1,6,8,11,12,14,18]]].map(([n,ix])=>{const v=sumIdx(a,ix.map(x=>x-1));return [n,v==null?null:v*2]})}
 };
 const multi=k=>{const c=CALC[k];return c&&!(c.out(Array(c.lab.length).fill(null)).length===1&&c.out(Array(c.lab.length).fill(null))[0][0]===k)};
-const koos=a=>{let o=0;return KOOSG.map(([n,p,c])=>{const v=a.slice(o,o+c).filter(x=>x!=null);o+=c;return [n,v.length&&c-v.length<=2?100-sum(v)/v.length*25:null]})};
+const koos=(a,G=KOOSG)=>{let o=0;return G.map(([n,p,c])=>{const v=a.slice(o,o+c).filter(x=>x!=null);o+=c;return [n,v.length&&c-v.length<=2?100-sum(v)/v.length*25:null]})};
 function calcOut(q){
   const c=CALC[q.name];if(!c)return '';
-  const n=q.items.filter(x=>x!=null).length,o=c.out(q.items),al=c.alert?.(q.items);
-  return n+' risposte su '+c.lab.length+' · '+o.map(([k,v])=>(o.length>1?(/–|\(/.test(k)?'Totale ':esc(k.replace(/^(KOOS|FABQ|PCS|DASS-21|TSK-13) /,''))+' '):'punteggio ')+'<b>'+(v==null?'–':fmt(r1(v)))+'</b>'+(c.band&&v!=null?' ('+esc(c.band(v))+')':'')).join(' · ')+(al?'<br><b style="color:var(--c2)">'+esc(al)+'</b>':'');
+  const n=q.items.filter(x=>x!=null).length,o=c.out(q.items),al=c.alert?.(q.items),inf=c.info?.(q.items);
+  return n+' risposte su '+c.lab.length+' · '+o.map(([k,v])=>(o.length>1?(/–|\(/.test(k)?'Totale ':esc(k.replace(/^(KOOS|HOOS|FABQ|PCS|DASS-21|TSK-13|SPADI|STarT Back) /,''))+' '):'punteggio ')+'<b>'+(v==null?'–':fmt(r1(v)))+'</b>'+(c.band&&v!=null?' ('+esc(c.band(v))+')':'')).join(' · ')+(inf?' · <b>'+esc(inf)+'</b>':'')+(al?'<br><b style="color:var(--c2)">'+esc(al)+'</b>':'');
 }
 const COLS=['patients','exercises','sessions'];
 
-const S={patients:{},exercises:{},sessions:{},view:'pazienti',pid:null,q:'',arch:false,exQ:'',exSel:'',testSel:'',qSel:'',mode:'loading',slow:false};
+const S={patients:{},exercises:{},sessions:{},view:'pazienti',pid:null,q:'',arch:false,exQ:'',exSel:'',testSel:'',qSel:'',movSel:'',mode:'loading',slow:false};
 let F=null,root=null;
 const app=$('#app'),sheet=$('#sheet'),shc=$('#shc');
 
@@ -454,6 +502,12 @@ function vPatient(){
   const qk=qInfo(S.qSel),qPts=ss.flatMap(s=>(s.qs||[]).filter(q=>q.name===S.qSel).map(q=>[s.date,q.score]));
   CH.q={title:S.qSel,min:qk?qk.min:null,max:qk?qk.max:null,unit:qk?.unit==='%'?'%':'',series:[{label:'Punteggio',color:'var(--c1)',pts:qPts}]};
   const qSum=qNames.map(n=>{const v=ss.flatMap(s=>(s.qs||[]).filter(q=>q.name===n).map(q=>({d:s.date,v:q.score})));const k=qInfo(n),a=v[0],b=v[v.length-1],d=b.v-a.v,good=k?(k.better==='low'?d<0:d>0):null;return {n,a,b,d,good,c:v.length,mic:k?.mic}});
+  const mNames=[...new Set(ss.flatMap(s=>(s.mov||[]).map(m=>m.name)))];
+  if(!mNames.includes(S.movSel))S.movSel=mNames[0]||'';
+  const mRows=ss.flatMap(s=>(s.mov||[]).filter(m=>m.name===S.movSel).map(m=>({d:s.date,m,q:movQ(m)})));
+  const mSides=[...new Set(mRows.map(r=>r.m.side||''))],mCol={Sx:'var(--c2)',Dx:'var(--c1)',Bilaterale:'var(--c3)','':'var(--c3)'};
+  CH.mov={title:'Qualità '+S.movSel,min:0,max:100,unit:'%',series:mSides.map(sd=>({label:sd||'Qualità',color:mCol[sd]||'var(--c1)',pts:mRows.filter(r=>(r.m.side||'')===sd&&r.q!=null).map(r=>[r.d,r.q])}))};
+  const mLast=mSides.map(sd=>mRows.filter(r=>(r.m.side||'')===sd).pop()).filter(Boolean);
   const qual=ss.flatMap(s=>(s.tests||[]).filter(t=>t.kind==='l'&&t.name).map(t=>({d:s.date,t}))).reverse().slice(0,8);
   return `<button class="lnk" data-act="go" data-v="pazienti">← Tutti i pazienti</button>
   <div class="phead"><div><h2><span class="av" style="background:${AREA_COL[p.area]||'#4b5d63'}">${esc((p.code.match(/\d+/)||[p.code.slice(0,2)])[0].slice(-3))}</span>${esc(p.code)}</h2><p>${esc([p.problem,p.area,p.side&&p.side!=='—'?'lato '+p.side:''].filter(Boolean).join(' · '))}</p>
@@ -474,6 +528,10 @@ function vPatient(){
     ${tNames.length?`<select id="testSel" aria-label="Test">${tNames.map(n=>`<option ${n===S.testSel?'selected':''}>${esc(n)}</option>`).join('')}</select><p class="mut small">${L!=null?`Indice di simmetria all'ultimo test: <b style="color:var(--ink)">${fmt(L)}%</b>${p.side==='Sx'||p.side==='Dx'?' (lato '+esc(p.side)+' rispetto al sano)':''}`:'Sinistra e destra'}</p><div class="ch" data-c="test"></div>`:'<p class="mut small">Nessun test numerico registrato.</p>'}
     ${qual.length?`<div class="scroll"><table><thead><tr><th>Data</th><th>Test qualitativo</th><th>Esito</th></tr></thead><tbody>${qual.map(r=>`<tr><td>${esc(fds(r.d))}</td><td>${esc(r.t.name)}</td><td>${esc([r.t.esito,r.t.note].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`:''}</div>
   </div>
+  ${mNames.length?`<div class="panel" style="margin-bottom:22px"><h3>Analisi del movimento</h3>
+   <select id="movSel" aria-label="Gesto">${mNames.map(n=>`<option ${n===S.movSel?'selected':''}>${esc(n)}</option>`).join('')}</select>
+   <p class="mut small">Qualità del gesto (100% = nessun compenso osservato)</p><div class="ch" data-c="mov"></div>
+   ${mLast.map(r=>`<p class="small"><b>Ultima valutazione${r.m.side?' '+esc(r.m.side):''} (${esc(fds(r.d))}):</b> ${esc(movTxt({...r.m,side:''})||'nessun compenso')}</p>`).join('')}</div>`:''}
   ${qNames.length?`<div class="panel" id="qPanel" style="margin-bottom:22px"><h3>Questionari</h3>
    <div class="scroll"><table><thead><tr><th>Questionario</th><th>Primo</th><th>Ultimo</th><th>Variazione</th></tr></thead><tbody>${qSum.map(r=>`<tr><td>${esc(r.n)}</td><td>${fmt(r.a.v)} <span class="mut small">${esc(fds(r.a.d))}</span></td><td>${fmt(r.b.v)} <span class="mut small">${esc(fds(r.b.d))}</span></td><td style="font-weight:600;color:${r.c<2||r.d===0||r.good==null?'var(--mut)':r.good?'var(--c1)':'var(--c2)'}">${r.c<2?'una sola misura':(r.d>0?'+':'')+fmt(r.d)+(r.good==null||r.d===0?'':r.good?' migliorato':' peggiorato')+(r.mic&&r.c>1?(Math.abs(r.d)>=r.mic?' (oltre la MIC di '+fmt(r.mic)+')':' (sotto la MIC di '+fmt(r.mic)+')'):'')}</td></tr>`).join('')}</tbody></table></div>
    <select id="qSel" aria-label="Questionario">${qNames.map(n=>`<option ${n===S.qSel?'selected':''}>${esc(n)}</option>`).join('')}</select>
@@ -483,11 +541,12 @@ function vPatient(){
   :`<div class="empty"><h3>Prima seduta</h3><p>Registra la prima seduta di ${esc(p.code)}: grafici e confronti compaiono da qui.</p><button class="btn pri" data-act="newS">Nuova seduta</button></div>`}`;
 }
 function sessCard(s,p){
-  const bits=[s.painPre!=null||s.painPost!=null?'Dolore '+fmt(s.painPre)+' → '+fmt(s.painPost):'',s.sleep!=null?'Sonno '+fmt(s.sleep):'',s.fatigue!=null?'Fatica '+fmt(s.fatigue):'',(s.ex||[]).length?(s.ex.length+' esercizi'):'',(s.tests||[]).length?(s.tests.length+' test'):'',(s.qs||[]).length?(s.qs.length+' questionari'):''].filter(Boolean);
+  const bits=[s.painPre!=null||s.painPost!=null?'Dolore '+fmt(s.painPre)+' → '+fmt(s.painPost):'',s.sleep!=null?'Sonno '+fmt(s.sleep):'',s.fatigue!=null?'Fatica '+fmt(s.fatigue):'',(s.ex||[]).length?(s.ex.length+' esercizi'):'',(s.tests||[]).length?(s.tests.length+' test'):'',(s.qs||[]).length?(s.qs.length+' questionari'):'',(s.mov||[]).length?((s.mov.length)+(s.mov.length>1?' gesti':' gesto')):''].filter(Boolean);
   return `<details class="sess"><summary><b>${esc(fd(s.date))}</b><span class="mut">${esc(bits.join(' · '))}</span></summary><div class="body">
   ${s.resp||s.pain24!=null?`<p class="small"><b>Dopo la seduta precedente:</b> ${esc([s.resp?RESP.find(r=>r[0]===s.resp)?.[1]:'',s.pain24!=null?'dolore massimo nelle 24 h '+fmt(s.pain24):''].filter(Boolean).join(', '))}</p>`:''}
   ${(s.ex||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Esercizio</th><th>Serie</th><th>Rip</th><th>Kg</th><th>Note</th></tr></thead><tbody>${s.ex.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.sets)}</td><td>${esc(e.reps)}</td><td>${esc(e.kg)}</td><td>${esc(e.note)}</td></tr>`).join('')}</tbody></table></div>`:''}
   ${(s.tests||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Sx</th><th>Dx</th><th>Esito / note</th></tr></thead><tbody>${s.tests.map(t=>{const l=t.kind==='q'?lsi(t,p.side):null;return `<tr><td>${esc(t.name)}</td><td>${t.kind==='q'?esc(t.sx)+' '+esc(t.unit):''}</td><td>${t.kind==='q'?esc(t.dx)+' '+esc(t.unit):''}</td><td>${esc([t.kind==='l'?t.esito:'',l!=null?'simmetria '+fmt(l)+'%':'',t.note].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table></div>`:''}
+  ${(s.mov||[]).length?`<div class="small"><b>Analisi del movimento:</b><ul style="margin:4px 0 0 18px">${s.mov.map(m=>`<li>${esc(m.name)}${movTxt(m)?' – '+esc(movTxt(m)):''}</li>`).join('')}</ul></div>`:''}
   ${(s.qs||[]).some(q=>q.name==='PHQ-9'&&q.items&&q.items[8]>0)?`<p class="small" style="color:var(--c2);font-weight:600">${esc(CALC['PHQ-9'].alert([0,0,0,0,0,0,0,0,1]))}</p>`:''}
   ${(s.qs||[]).length?`<p class="small"><b>Questionari:</b> ${esc(s.qs.map(q=>q.name+' '+fmt(q.score)+(q.note?' ('+q.note+')':'')).join(' · '))}</p>`:''}
   ${(s.feel||[]).length||s.glob!=null?`<div class="tags">${(s.feel||[]).map(f=>`<span class="tag">${esc(f)}</span>`).join('')}${s.glob!=null?`<span class="tag">Cambiamento dall'inizio: ${esc(GLOB.find(g=>g[0]===s.glob)?.[1]||s.glob)}</span>`:''}</div>`:''}
@@ -534,11 +593,11 @@ function drawPatientForm(){
   <div class="foot"><button type="button" class="btn" data-act="close">Annulla</button><button type="submit" class="btn pri">Salva</button></div></form>`;
 }
 
-function blankSession(pid){return {kind:'session',id:null,pid,date:today(),painPre:null,painPost:null,pain24:null,sleep:null,fatigue:null,resp:'',glob:null,feel:[],note:'',ex:[],tests:[],qs:[]}}
+function blankSession(pid){return {kind:'session',id:null,pid,date:today(),painPre:null,painPost:null,pain24:null,sleep:null,fatigue:null,resp:'',glob:null,feel:[],note:'',ex:[],tests:[],qs:[],mov:[]}}
 function sessionForm(pid,s,dup){
   if(s&&!dup)F={kind:'session',...clone(s)};
-  else{F=blankSession(pid);if(s){F.ex=clone(s.ex||[]);F.tests=clone((s.tests||[]).map(t=>({...t,sx:'',dx:'',esito:'',note:''})))}}
-  F.qs=F.qs||[];F.tests=F.tests||[];F.ex=F.ex||[];F.feel=F.feel||[];
+  else{F=blankSession(pid);if(s){F.ex=clone(s.ex||[]);F.tests=clone((s.tests||[]).map(t=>({...t,sx:'',dx:'',esito:'',note:''})));F.mov=(s.mov||[]).map(m=>({name:m.name,side:m.side||'',crit:Array(movCrit(m.name).length).fill(null),pain:'',note:'',custom:!MOV.some(x=>norm(x.name)===norm(m.name))}))}}
+  F.qs=F.qs||[];F.tests=F.tests||[];F.mov=F.mov||[];F.ex=F.ex||[];F.feel=F.feel||[];
   if(!F.ex.length&&!s)F.ex=[{name:'',sets:'',reps:'',kg:'',note:''}];
   drawSessionForm();openSheet();
 }
@@ -558,6 +617,17 @@ function exRows(){
   <input id="ex-${i}-note" data-row="ex" data-i="${i}" data-k="note" value="${esc(e.note)}" placeholder="Note: tempo, elastico, sensazioni…" aria-label="Note esercizio">
   <p class="hint" id="ex-${i}-hint">${pv?`Ultima volta (${esc(fds(pv.s.date))}): <b>${esc(pv.r.map(exTxt).join(' + '))}</b>`:''}</p></div>`}).join('')||'<p class="mut small">Nessun esercizio.</p>';
 }
+function movRows(){
+  F.mov=F.mov||[];
+  return F.mov.map((m,i)=>{const cl=movCrit(m.name);if(!m.crit||m.crit.length!==cl.length)m.crit=Array(cl.length).fill(null);const q=movQ(m);
+  return `<div class="row"><div class="rt"><label>Gesto${pick('m-'+i+'-name','data-row="mov" data-i="'+i+'" data-k="name"',movGroups(),m.name,'Scegli il gesto…',m.custom)}</label>
+  <label class="kd">Lato<select id="m-${i}-side" data-row="mov" data-i="${i}" data-k="side">${['','Sx','Dx','Bilaterale'].map(v=>`<option value="${v}" ${m.side===v?'selected':''}>${v||'–'}</option>`).join('')}</select></label>
+  <button type="button" class="x" data-act="rmM" data-i="${i}" aria-label="Togli gesto">×</button></div>
+  ${m.name?`<div class="crit">${cl.map((c,j)=>`<div class="cr"><span>${esc(c)}</span><div class="seg" role="group" aria-label="${esc(c)}">${MLEV.map(([v,l])=>`<button type="button" data-act="mc" data-i="${i}" data-j="${j}" data-v="${v}" aria-pressed="${m.crit[j]===v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+  <p class="hint" id="m-${i}-q">${q!=null?'Qualità del gesto: <b>'+q+'%</b> ('+m.crit.filter(x=>x!=null).length+' criteri su '+cl.length+')':'Segna almeno un criterio'}</p>
+  <div class="two"><label>Dolore durante il gesto (0–10)<input id="m-${i}-pain" inputmode="numeric" data-row="mov" data-i="${i}" data-k="pain" value="${esc(m.pain)}"></label><label>Note<input id="m-${i}-note" data-row="mov" data-i="${i}" data-k="note" value="${esc(m.note)}" placeholder="Es. migliora con cue verbale"></label></div>`:''}
+  </div>`}).join('')||'<p class="mut small">Nessun gesto valutato in questa seduta.</p>';
+}
 function testRows(){
   const side=S.patients[F.pid]?.side;
   return F.tests.map((t,i)=>{const l=t.kind==='q'?lsi(t,side):null;
@@ -576,7 +646,7 @@ function exGroups(){
 }
 const qGroup=n=>/ODI|Roland|STarT/.test(n)?'Rachide lombare':/NDI/.test(n)?'Rachide cervicale':/DASH|SPADI/.test(n)?'Arto superiore':/KOOS|HOOS|LEFS|VISA-P/.test(n)?'Ginocchio e anca':/FAAM|CAIT|VISA-A/.test(n)?'Caviglia e piede':/TSK|FABQ|PCS|PSEQ|CSI|Örebro|PHQ|GAD|DASS/.test(n)?'Paura del movimento e aspetti psicologici':'Sonno e scale generali';
 function qGroups(){
-  const n=[...Object.keys(CALC).filter(multi),...QS.map(q=>q.name)];
+  const n=[...new Set([...Object.keys(CALC).filter(multi),...QS.map(q=>q.name)])];
   return ['Rachide lombare','Rachide cervicale','Arto superiore','Ginocchio e anca','Caviglia e piede','Paura del movimento e aspetti psicologici','Sonno e scale generali'].map(g=>[g,n.filter(x=>qGroup(x)===g)]).filter(g=>g[1].length);
 }
 function qRows(){
@@ -587,7 +657,7 @@ function qRows(){
   <p class="hint" id="q-${i}-hint">${multi(q.name)?'Inserisci le risposte: al salvataggio diventano i punteggi delle singole scale':esc(q.name?qHint(k):'')}${bad?' · <b>fuori scala</b>':''}</p>
   ${CALC[q.name]?(()=>{const c=CALC[q.name];if(!q.items||q.items.length!==c.lab.length)q.items=Array(c.lab.length).fill(null);
    return `<details class="calc" ${multi(q.name)||q.items.some(x=>x!=null)?'open':''}><summary>Calcola dalle risposte del modulo</summary><p class="hint">${esc(c.rule)}</p>
-   ${c.stem?`<p style="font-weight:600">${esc(c.stem)}</p>`:''}<div class="items${c.text?' full':''}">${c.lab.map((l,j)=>`<label>${esc(c.text?(j+1)+'. '+c.text[j]:l)}<select id="q-${i}-it-${j}" data-qi="${i}" data-j="${j}"><option value="">–</option>${Array.from({length:c.hi-c.lo+1},(_,x)=>x+c.lo).map(x=>`<option value="${x}" ${q.items[j]===x?'selected':''}>${x}${c.opts?' – '+esc(c.opts[x-c.lo]):''}</option>`).join('')}</select></label>`).join('')}</div>
+   ${c.stem?`<p style="font-weight:600">${esc(c.stem)}</p>`:''}<div class="items${c.text?' full':''}">${c.lab.map((l,j)=>`<label>${esc(c.text?(j+1)+'. '+c.text[j]:l)}<select id="q-${i}-it-${j}" data-qi="${i}" data-j="${j}"><option value="">–</option>${Array.from({length:(c.his?c.his[j]:c.hi)-c.lo+1},(_,x)=>x+c.lo).map(x=>`<option value="${x}" ${q.items[j]===x?'selected':''}>${x}${c.opts?' – '+esc(c.opts[x-c.lo]):''}</option>`).join('')}</select></label>`).join('')}</div>
    <p class="hint" id="q-${i}-calc">${calcOut(q)}</p>${c.credit?`<p class="hint small">${esc(c.credit)}</p>`:''}</details>`})():''}
   <input id="q-${i}-note" data-row="qs" data-i="${i}" data-k="note" value="${esc(q.note)}" placeholder="Note (es. sottoscala, versione)" aria-label="Note questionario"></div>`}).join('')||'<p class="mut small">Nessun questionario in questa seduta.</p>';
 }
@@ -606,7 +676,9 @@ function drawSessionForm(){
    <div class="acts"><button type="button" class="btn" data-act="addEx">Aggiungi esercizio</button>${prev&&(prev.ex||[]).length?`<button type="button" class="btn" data-act="copyPrev">Copia esercizi dalla seduta del ${esc(fds(prev.date))}</button>`:''}</div></fieldset>
   <fieldset><legend>Test</legend><div id="tRows" style="display:grid;gap:10px">${testRows()}</div>
    <div class="acts"><button type="button" class="btn" data-act="addT">Aggiungi test</button></div></fieldset>
-  <fieldset><legend>Questionari</legend><p class="small mut">Il paziente compila il modulo ufficiale; qui registri solo il punteggio totale.</p><div id="qRows" style="display:grid;gap:10px">${qRows()}</div>
+  <fieldset><legend>Analisi del movimento</legend><p class="small mut">Per ogni criterio: Ok, compenso lieve o marcato; tocca di nuovo per togliere. Lascia vuoto ciò che non hai osservato. È una griglia di osservazione, non una scala validata: per confrontare le sedute osserva sempre dallo stesso punto, meglio se con un video.</p><div id="mRows" style="display:grid;gap:10px">${movRows()}</div>
+   <div class="acts"><button type="button" class="btn" data-act="addM">Aggiungi gesto</button></div></fieldset>
+  <fieldset><legend>Questionari</legend><p class="small mut">Il paziente compila il modulo ufficiale; qui registri il punteggio totale oppure, con «Calcola dalle risposte», le risposte item per item.</p><div id="qRows" style="display:grid;gap:10px">${qRows()}</div>
    <div class="acts"><button type="button" class="btn" data-act="addQ">Aggiungi questionario</button></div></fieldset>
   <fieldset><legend>A fine seduta</legend>
    ${scale('painPost','Dolore a fine seduta','nessuno','peggiore immaginabile')}
@@ -617,7 +689,7 @@ function drawSessionForm(){
   </fieldset>
   <div class="foot"><button type="button" class="btn" data-act="close">Annulla</button><button type="submit" class="btn pri">Salva seduta</button></div></form>`;
 }
-const redrawRows=w=>{if(w==='ex')$('#exRows').innerHTML=exRows();else if(w==='q')$('#qRows').innerHTML=qRows();else $('#tRows').innerHTML=testRows()};
+const redrawRows=w=>{if(w==='ex')$('#exRows').innerHTML=exRows();else if(w==='q')$('#qRows').innerHTML=qRows();else if(w==='m')$('#mRows').innerHTML=movRows();else $('#tRows').innerHTML=testRows()};
 
 /* ---------- toast ---------- */
 let tT=null,tU=null;
@@ -628,8 +700,8 @@ $('#tundo').addEventListener('click',()=>{const u=tU;tU=null;$('#toast').hidden=
 const backupObj=()=>({app:'diario-clinico',version:1,exported:new Date().toISOString(),patients:Object.values(S.patients),exercises:Object.values(S.exercises),sessions:Object.values(S.sessions)});
 function csv(){
   const q=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  const h=['Data','Paziente','Dolore inizio','Dolore fine','Dolore 24h dopo precedente','Risposta precedente','Sonno','Fatica','Cambiamento','Sensazioni','Esercizi','Test','Questionari','Note'];
-  const rows=Object.values(S.sessions).sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[s.date,S.patients[s.pid]?.code||'',s.painPre,s.painPost,s.pain24,s.resp,s.sleep,s.fatigue,s.glob,(s.feel||[]).join(', '),(s.ex||[]).map(e=>e.name+' '+exTxt(e)).join(' | '),(s.tests||[]).map(t=>t.name+(t.kind==='q'?' Sx '+(t.sx||'–')+' Dx '+(t.dx||'–')+' '+(t.unit||''):' '+(t.esito||''))).join(' | '),(s.qs||[]).map(q=>q.name+' '+q.score).join(' | '),s.note]);
+  const h=['Data','Paziente','Dolore inizio','Dolore fine','Dolore 24h dopo precedente','Risposta precedente','Sonno','Fatica','Cambiamento','Sensazioni','Esercizi','Test','Analisi movimento','Questionari','Note'];
+  const rows=Object.values(S.sessions).sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[s.date,S.patients[s.pid]?.code||'',s.painPre,s.painPost,s.pain24,s.resp,s.sleep,s.fatigue,s.glob,(s.feel||[]).join(', '),(s.ex||[]).map(e=>e.name+' '+exTxt(e)).join(' | '),(s.tests||[]).map(t=>t.name+(t.kind==='q'?' Sx '+(t.sx||'–')+' Dx '+(t.dx||'–')+' '+(t.unit||''):' '+(t.esito||''))).join(' | '),(s.mov||[]).map(m=>m.name+' '+movTxt(m)).join(' | '),(s.qs||[]).map(q=>q.name+' '+q.score).join(' | '),s.note]);
   return '\ufeff'+[h,...rows].map(r=>r.map(q).join(';')).join('\n');
 }
 async function download(filename,data,mime){
@@ -671,7 +743,7 @@ async function demo(){
     await put('patients',P[i]);const pl=plan[i];
     for(let k=0;k<8;k++){
       const date=addDays(P[i].start,k*7);if(date>t)break;
-      await put('sessions',{id:uid(),pid:P[i].id,date,painPre:pl.pain[k],painPost:pl.post[k],pain24:k?Math.min(10,pl.pain[k-1]+(resp[k]==='peggio'?2:resp[k]==='uguale'?1:0)):null,sleep:pl.sleep[k],fatigue:pl.fat[k],resp:resp[k],glob:k===7?2:null,feel:feel[k],note:k===4?'Ha riferito una giornata di lavoro pesante il giorno dopo la seduta.':'',ex:pl.ex(k).map(e=>({note:'',...e,sets:String(e.sets),reps:String(e.reps),kg:e.kg===''?'':String(e.kg)})),tests:pl.tests(k),qs:pl.qs?pl.qs(k):[],demo:true,createdAt:new Date().toISOString()});
+      await put('sessions',{id:uid(),pid:P[i].id,date,painPre:pl.pain[k],painPost:pl.post[k],pain24:k?Math.min(10,pl.pain[k-1]+(resp[k]==='peggio'?2:resp[k]==='uguale'?1:0)):null,sleep:pl.sleep[k],fatigue:pl.fat[k],resp:resp[k],glob:k===7?2:null,feel:feel[k],note:k===4?'Ha riferito una giornata di lavoro pesante il giorno dopo la seduta.':'',ex:pl.ex(k).map(e=>({note:'',...e,sets:String(e.sets),reps:String(e.reps),kg:e.kg===''?'':String(e.kg)})),tests:pl.tests(k),qs:pl.qs?pl.qs(k):[],mov:i===0&&k%2===1?['Dx','Sx'].map(sd=>{const crit=sd==='Dx'?[k<5?1:0,k<3?2:k<7?1:0,k<5?1:0,k<3?2:k<5?1:0,0,k<3?1:0,k<5?1:0]:[0,0,0,k<3?1:0,0,0,0];const m={name:'Single leg squat',side:sd,crit,pain:sd==='Dx'?String(Math.max(0,4-k/2|0)):'0',note:''};return {...m,cl:movCrit(m.name),q:movQ(m)}}):[],demo:true,createdAt:new Date().toISOString()});
     }
   }
   toast('Dati di esempio caricati');
@@ -717,6 +789,9 @@ document.addEventListener('click',async e=>{
   case 'copyPrev':{const prev=sessOf(F.pid).filter(s=>s.id!==F.id&&s.date<=F.date).pop();if(prev){F.ex=[...F.ex.filter(x=>x.name.trim()),...clone(prev.ex||[])];redrawRows('ex')}break}
   case 'addT':F.tests.push({name:'',kind:'q',unit:'',sx:'',dx:'',esito:'',note:''});redrawRows('t');$('#t-'+(F.tests.length-1)+'-name').focus();break;
   case 'rmT':F.tests.splice(i,1);redrawRows('t');break;
+  case 'addM':F.mov.push({name:'',side:'',crit:[],pain:'',note:''});redrawRows('m');$('#m-'+(F.mov.length-1)+'-name').focus();break;
+  case 'rmM':F.mov.splice(i,1);redrawRows('m');break;
+  case 'mc':{const m=F.mov[i],j=+b.dataset.j,v=+b.dataset.v;m.crit[j]=m.crit[j]===v?null:v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===m.crit[j]));const q=movQ(m),h=$('#m-'+i+'-q');if(h)h.innerHTML=q!=null?'Qualità del gesto: <b>'+q+'%</b> ('+m.crit.filter(x=>x!=null).length+' criteri su '+m.crit.length+')':'Segna almeno un criterio';saveDraft();break}
   case 'addQ':F.qs.push({name:'',score:'',note:''});redrawRows('q');$('#q-'+(F.qs.length-1)+'-name').focus();break;
   case 'rmQ':F.qs.splice(i,1);redrawRows('q');break;
   case 'demo':demo();break;
@@ -737,6 +812,7 @@ app.addEventListener('change',async e=>{
   if(t.id==='exSel'){S.exSel=t.value;render()}
   else if(t.id==='testSel'){S.testSel=t.value;render()}
   else if(t.id==='qSel'){S.qSel=t.value;render()}
+  else if(t.id==='movSel'){S.movSel=t.value;render()}
   else if(t.id==='imp'&&t.files[0]){
     try{const d=JSON.parse(await t.files[0].text());let n=0;
       for(const c of COLS)for(const o of (Array.isArray(d[c])?d[c]:[]))if(o&&typeof o==='object'&&typeof o.id==='string'){await put(c,o);n++}
@@ -776,6 +852,7 @@ shc.addEventListener('change',e=>{
     if(t.dataset.k==='name'){const k=TESTS.find(x=>norm(x.name)===norm(t.value));if(k){r.kind=k.kind;if(!r.unit)r.unit=k.unit;redrawRows('t')}}
     if(t.dataset.k==='kind')redrawRows('t');}
   if(t.dataset.row==='qs'&&t.dataset.k==='name'){redrawRows('q');return}
+  if(t.dataset.row==='mov'&&t.dataset.k==='name'){const m=F.mov[i];m.crit=Array(movCrit(m.name).length).fill(null);redrawRows('m');return}
   if(t.dataset.row==='qs'){const q=F.qs[i],k=qInfo(q.name),h=$('#q-'+i+'-hint'),sc=num(q.score),bad=k&&sc!=null&&(sc<k.min||sc>k.max);if(h)h.innerHTML=esc(q.name?qHint(k):'')+(bad?' · <b>fuori scala</b>':'')}
 });
 shc.addEventListener('submit',async e=>{
@@ -793,6 +870,7 @@ shc.addEventListener('submit',async e=>{
     const rec={...o,id:o.id||uid(),createdAt:o.createdAt||now,updatedAt:now,
       ex:o.ex.filter(x=>(x.name||'').trim()).map(x=>({name:x.name.trim(),sets:String(x.sets??'').trim(),reps:String(x.reps??'').trim(),kg:String(x.kg??'').trim().replace(',','.'),note:String(x.note??'').trim()})),
       tests:o.tests.filter(x=>x.name.trim()).map(({custom,...x})=>({...x,name:x.name.trim()})),
+      mov:(o.mov||[]).filter(x=>(x.name||'').trim()).map(({custom,...x})=>({...x,name:x.name.trim(),pain:String(x.pain??'').trim(),note:String(x.note??'').trim(),cl:movCrit(x.name),q:movQ(x)})),
       qs:(o.qs||[]).flatMap(x=>multi(x.name)?CALC[x.name].out(x.items||[]).filter(k=>k[1]!=null).map(([n,v],j)=>({name:n,score:r1(v),note:'Calcolato dalle risposte'+(x.note?' · '+x.note.trim():''),...(j===0?{items:x.items,from:x.name}:{})})):[x])
         .filter(x=>x.name.trim()&&num(x.score)!=null).map(x=>({name:x.name.trim(),score:num(x.score),note:String(x.note||'').trim(),...(x.items&&x.items.some(v=>v!=null)?{items:x.items}:{}),...(x.from?{from:x.from}:{})}))};
     closeSheet();await put('sessions',rec);toast(o.id?'Seduta aggiornata':'Seduta salvata');
@@ -803,7 +881,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()})
 
 $('#today').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
 $('#dl-areas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');
-$('#dl-qs').innerHTML=[...Object.keys(CALC).filter(multi).map(name=>({name})),...QS].map(q=>`<option value="${esc(q.name)}">`).join('');
+$('#dl-qs').innerHTML=[...new Set([...Object.keys(CALC).filter(multi),...QS.map(q=>q.name)])].map(n=>`<option value="${esc(n)}">`).join('');
 $('#dl-tests').innerHTML=TESTS.map(t=>`<option value="${esc(t.name)}">`).join('');
 
 /* ---------- avvio, con ripristino della scheda aperta ---------- */
