@@ -146,6 +146,8 @@ fieldset{background:var(--card);border-color:transparent;box-shadow:var(--sh),va
 .sh{background:var(--bg)}
 .row{background:var(--bg);border-color:transparent}
 .nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.pg,.pgs,.pgb{flex:none;border-radius:8px;background:color-mix(in srgb,var(--pri) 9%,var(--card));color:var(--pri)}.pg{width:48px;height:48px}.pgs{width:30px;height:30px;vertical-align:middle;margin-right:6px;border-radius:6px}.pgb{width:96px;height:96px;border-radius:14px}
+.pg *,.pgs *,.pgb *{fill:none;stroke-linecap:round;stroke-linejoin:round}.pgl{stroke:currentColor;stroke-width:6}.pgh{fill:currentColor!important}.pgg{stroke:currentColor;stroke-width:1.5;opacity:.35}.pgt{stroke:currentColor;stroke-width:2;opacity:.5}.pgr{fill:currentColor!important;opacity:.22}.pgo{stroke:currentColor;stroke-width:3}.pga{stroke:var(--acc);stroke-width:4}
 .exi .exn{flex:1;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:40px}
 .exi .exn img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
 .mchip{font-size:12px;font-weight:700;color:var(--pri);border:1px solid var(--pri);border-radius:999px;padding:1px 8px;white-space:nowrap}
@@ -575,7 +577,7 @@ function vExercises(){
   const areas=[...new Set([...AREAS,...list.map(e=>e.area||'Altro')])];
   return `<div class="tags" style="margin-bottom:12px"><button class="tag" data-act="exa" data-v="" aria-pressed="${!S.exA}">Tutti</button>${AREAS.map(a=>`<button class="tag" data-act="exa" data-v="${esc(a)}" aria-pressed="${S.exA===a}">${esc(a)}</button>`).join('')}</div><div class="bar"><input class="grow" id="exq" type="search" placeholder="Cerca esercizio" value="${esc(S.exQ)}" aria-label="Cerca esercizio"><span class="mut small">${allEx().length} esercizi, di cui ${Object.keys(S.exercises).length} tuoi</span></div>
   <form class="panel" id="exAdd" style="margin-bottom:20px"><h3>Aggiungi un esercizio tuo</h3><p class="small mut">Tocca un esercizio dell'elenco per aggiungere foto, video e indicazioni.</p><div class="two"><label>Nome<input id="exn" required placeholder="Es. Squat su panca"></label><label>Distretto<select id="exa"><option value="">Scegli…</option>${AREAS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label></div><div><button class="btn pri" type="submit">Aggiungi all'archivio</button></div></form>
-  ${areas.map(a=>{const l=list.filter(e=>(e.area||'Altro')===a);return l.length?`<section class="area"><h3>${esc(a)}</h3><div class="exl">${l.map(e=>`<div class="exi"><button type="button" class="exn" data-act="exOpen" data-n="${esc(e.name)}">${(()=>{const md=mediaOf(e.name),t=md.find(m=>m.thumb);return (t?`<img src="${t.thumb}" alt="">`:'')+`<span>${esc(e.name)}</span>`+(md.length?`<span class="mchip">${[md.filter(m=>m.type==='img').length,md.filter(m=>m.type==='vid').length].map((n,j)=>n?n+(j?(n>1?' video':' video'):(n>1?' foto':' foto')):'').filter(Boolean).join(' · ')}</span>`:exMeta(e.name)?.link?'<span class="mchip">link</span>':'')})()}</button>${e.base?'<span class="mut small">base</span>':`<button class="x" data-act="delE" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`}</div>`).join('')}</div></section>`:''}).join('')||'<p class="mut">Nessun esercizio trovato.</p>'}`;
+  ${areas.map(a=>{const l=list.filter(e=>(e.area||'Altro')===a);return l.length?`<section class="area"><h3>${esc(a)}</h3><div class="exl">${l.map(e=>`<div class="exi"><button type="button" class="exn" data-act="exOpen" data-n="${esc(e.name)}">${(()=>{const md=mediaOf(e.name),t=md.find(m=>m.thumb);return (t?`<img src="${t.thumb}" alt="">`:pgSvg(e.name,e.area))+`<span>${esc(e.name)}</span>`+(md.length?`<span class="mchip">${[md.filter(m=>m.type==='img').length,md.filter(m=>m.type==='vid').length].map((n,j)=>n?n+(j?(n>1?' video':' video'):(n>1?' foto':' foto')):'').filter(Boolean).join(' · ')}</span>`:exMeta(e.name)?.link?'<span class="mchip">link</span>':'')})()}</button>${e.base?'<span class="mut small">base</span>':`<button class="x" data-act="delE" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`}</div>`).join('')}</div></section>`:''}).join('')||'<p class="mut">Nessun esercizio trovato.</p>'}`;
 }
 
 function vBackup(){
@@ -624,7 +626,7 @@ function scale(k,label,lo,hi){
   <div class="nums" role="group" aria-label="${label}">${Array.from({length:11},(_,n)=>`<button type="button" data-act="sc" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join('')}</div>
   <div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`;
 }
-const exHint=(n,pv)=>[pv?`Ultima volta (${esc(fds(pv.s.date))}): <b>${esc(pv.r.map(exTxt).join(' + '))}</b>`:'',n&&hasMedia(n)?`<button type="button" class="lnk" data-act="mView" data-n="${esc(n)}" data-k="0">Mostra foto e video${mediaOf(n).length?' ('+mediaOf(n).length+')':''}</button>`:''].filter(Boolean).join(' · ');
+const exHint=(n,pv)=>(n?pgSvg(n,allEx().find(x=>norm(x.name)===norm(n))?.area,'pgs'):'')+[pv?`Ultima volta (${esc(fds(pv.s.date))}): <b>${esc(pv.r.map(exTxt).join(' + '))}</b>`:'',n&&hasMedia(n)?`<button type="button" class="lnk" data-act="mView" data-n="${esc(n)}" data-k="0">Mostra foto e video${mediaOf(n).length?' ('+mediaOf(n).length+')':''}</button>`:''].filter(Boolean).join(' · ');
 function exRows(){
   return F.ex.map((e,i)=>{const pv=e.name?prevEx(F.pid,e.name,F.id,F.date):null;
   return `<div class="row"><div class="rg"><label class="nm">Esercizio${pick('ex-'+i+'-name','data-row="ex" data-i="'+i+'" data-k="name"',exGroups(),e.name,'Scegli l\'esercizio…',e.custom)}</label>
@@ -738,6 +740,119 @@ function showCopy(txt){
 }
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);markBk();toast('Backup copiato negli appunti')}catch(e){showCopy(t)}}
 
+/* ---------- pittogrammi schematici degli esercizi ---------- */
+const PG={
+ squat:{h:[34,24],L:[[38,31,46,52],[46,52,66,55,60,88,72,88],[40,35,66,42]]},
+ wallsit:{h:[30,26],L:[[28,33,28,58,54,58,54,88,64,88],[29,38,46,46]],T:[[20,8,20,90]]},
+ lunge:{h:[50,12],L:[[50,19,50,50],[50,50,70,55,70,88,80,88],[50,50,40,72,24,86,20,89],[50,24,57,42]]},
+ sidelunge:{h:[46,16],L:[[46,23,48,50],[48,50,66,64,68,88,76,88],[48,50,26,88,18,88],[47,28,62,40]]},
+ stepup:{h:[38,12],L:[[40,19,42,48],[42,48,60,52,64,66,74,66],[42,48,40,70,36,88,46,88],[40,24,47,42]],R:[[56,66,32,24]]},
+ sit:{h:[38,22],L:[[38,29,40,56,62,56,62,88,70,88],[39,33,56,44]],T:[[30,58,58,58],[32,58,32,90],[30,58,30,30]]},
+ legext:{h:[38,22],L:[[38,29,40,56,62,56,86,50],[39,33,52,48]],T:[[30,58,58,58],[32,58,32,90],[30,58,30,30]]},
+ sitstand:{h:[44,20],L:[[45,27,52,52],[52,52,70,58,64,88,74,88],[46,31,70,38]],T:[[20,58,44,58],[22,58,22,90],[20,58,20,32]]},
+ legpress:{h:[16,54],L:[[21,60,42,74],[42,74,58,56,82,64],[24,62,40,70]],T:[[8,56,44,82]],R:[[82,44,5,32]]},
+ hinge:{h:[24,34],L:[[31,38,60,48],[60,48,64,68,60,88,70,88],[36,40,38,64]],C:[[38,69,4]]},
+ swing:{h:[24,34],L:[[31,38,60,48],[60,48,64,68,60,88,70,88],[36,40,52,62]],C:[[54,66,5]]},
+ bridge:{h:[12,82],L:[[18,84,52,66],[52,66,70,60,76,86,84,86],[22,86,42,88]]},
+ bridge1:{h:[12,82],L:[[18,84,52,66],[52,66,70,60,76,86,84,86],[52,66,88,50]]},
+ supine:{h:[10,82],L:[[16,84,52,86,90,86],[22,85,44,87]]},
+ slr:{h:[10,82],L:[[16,84,52,86,90,86],[52,86,84,60],[22,85,44,87]]},
+ supknee:{h:[10,82],L:[[16,84,52,86],[52,86,66,66,80,86],[22,85,44,87]]},
+ kneechest:{h:[10,80],L:[[16,82,50,84],[50,84,54,60,72,64],[22,82,54,62]]},
+ deadbug:{h:[10,82],L:[[16,84,50,86],[50,86,54,62,74,62],[22,84,26,58],[50,86,90,80]]},
+ crunch:{h:[18,68],L:[[23,73,50,86],[50,86,64,66,78,88],[25,74,40,66]]},
+ prone:{h:[12,74],L:[[18,80,56,84,92,86],[22,82,42,86]]},
+ proneext:{h:[14,62],L:[[19,68,56,84,92,86],[22,70,36,86]]},
+ pronecurl:{h:[12,76],L:[[18,82,56,85,78,86,70,62],[22,83,42,87]]},
+ ytw:{h:[12,74],L:[[18,80,56,84,92,86],[20,80,4,64]]},
+ plank:{h:[18,58],L:[[24,64,60,72,92,84],[26,66,26,88,40,88]]},
+ pushup:{h:[16,50],L:[[22,57,60,68,92,84],[24,59,24,88]]},
+ sideplank:{h:[16,44],L:[[22,51,90,86],[24,55,24,88],[30,54,36,28]]},
+ quad:{h:[16,48],L:[[22,54,44,48,64,54],[24,56,24,88],[64,54,64,88,84,88]]},
+ birddog:{h:[16,48],L:[[22,54,64,54],[24,56,24,88],[64,54,64,88],[64,54,94,48],[24,56,4,50]]},
+ child:{h:[22,80],L:[[27,80,60,62],[60,62,72,88,90,88],[24,82,6,86]]},
+ sidelying:{h:[10,72],L:[[16,76,56,80,90,84],[56,80,88,64],[14,76,10,86]]},
+ clam:{h:[10,72],L:[[16,76,56,80,70,64,88,82],[56,80,70,86,88,84]],T:[[66,70,70,80]]},
+ seatedbend:{h:[58,52],L:[[52,56,28,84],[28,84,88,86],[54,58,82,78]]},
+ kneeling:{h:[36,24],L:[[40,30,54,62],[54,62,64,88,92,88],[42,34,32,56]],C:[[92,86,3]]},
+ calf:{h:[46,10],L:[[46,17,46,48],[46,48,48,70,48,82,56,90],[46,22,50,44]],A:[[72,72,72,46]]},
+ balance:{h:[50,10],L:[[50,17,50,48],[50,48,50,88,58,88],[50,48,64,58,60,74],[28,28,72,28]]},
+ standing:{h:[50,10],L:[[50,17,50,48],[50,48,46,88],[50,48,56,88],[50,22,44,44],[50,22,56,44]]},
+ toes:{h:[50,10],L:[[50,17,50,48],[50,48,60,66,60,84,66,90],[50,48,42,66,36,84,42,90],[50,22,58,38],[50,22,42,38]]},
+ jump:{h:[48,8],L:[[48,15,50,42],[50,42,62,54,56,68],[50,42,44,58,40,70],[48,20,34,6],[48,20,62,6]],T:[[30,86,70,86]]},
+ hop:{h:[48,10],L:[[48,17,50,44],[50,44,58,58,54,72],[50,44,42,52,32,50],[48,22,38,34],[48,22,60,32]],A:[[70,80,86,64]]},
+ boxjump:{h:[30,10],L:[[30,17,32,42],[32,42,44,52,40,64],[32,42,26,56,22,66],[30,22,18,10],[30,22,42,10]],R:[[56,64,34,26]]},
+ press:{h:[50,22],L:[[50,29,50,58],[50,58,46,88],[50,58,56,88],[50,32,38,22,38,6],[50,32,62,22,62,6]]},
+ stick:{h:[50,22],L:[[50,29,50,58],[50,58,46,88],[50,58,56,88],[50,32,38,22,38,6],[50,32,62,22,62,6]],T:[[28,6,72,6]]},
+ lateral:{h:[50,20],L:[[50,27,50,58],[50,58,46,88],[50,58,56,88],[50,31,22,34],[50,31,78,34]],C:[[20,34,4],[80,34,4]]},
+ front:{h:[42,20],L:[[42,27,42,58],[42,58,38,88],[42,58,48,88],[42,31,74,28]],C:[[76,28,4]]},
+ row:{h:[40,22],L:[[40,29,42,58],[42,58,38,88],[42,58,48,88],[41,34,28,46,46,46]],T:[[46,46,92,46]]},
+ pull:{h:[50,26],L:[[50,33,50,60],[50,60,46,88],[50,60,56,88],[50,36,36,30,30,8],[50,36,64,30,70,8]],T:[[20,6,80,6]]},
+ bench:{h:[16,58],L:[[22,62,58,64],[58,64,70,72,70,88],[34,62,34,40]],T:[[14,66,62,66],[30,66,30,90],[54,66,54,90]],C:[[34,36,4]]},
+ er:{h:[40,20],L:[[40,27,40,58],[40,58,36,88],[40,58,46,88],[40,32,40,50,62,50]],T:[[62,50,92,50]]},
+ punch:{h:[36,20],L:[[36,27,36,58],[36,58,32,88],[36,58,42,88],[36,32,72,32]],A:[[78,40,90,40]]},
+ band:{h:[46,10],L:[[46,17,46,48],[46,48,34,88],[46,48,58,88],[46,22,40,44],[46,22,52,44]],T:[[38,72,54,72]],A:[[70,60,88,60]]},
+ carry:{h:[50,10],L:[[50,17,50,46],[50,46,58,66,62,88],[50,46,42,66,36,88],[50,22,46,46],[50,22,54,46]],C:[[46,50,4],[54,50,4]]},
+ walk:{h:[50,10],L:[[50,17,50,46],[50,46,60,66,64,88],[50,46,42,66,34,86],[50,22,60,38],[50,22,40,38]]},
+ run:{h:[56,12],L:[[55,19,48,46],[48,46,64,60,58,80],[48,46,38,64,22,66],[53,24,66,34,72,26],[53,24,40,34,36,44]]},
+ agility:{h:[44,12],L:[[43,19,40,46],[40,46,54,60,48,80],[40,46,30,64,16,66],[42,24,54,34],[42,24,30,34]],R:[[66,82,8,8],[82,82,8,8]]},
+ bike:{h:[44,18],L:[[46,25,40,48],[40,48,56,58,52,74],[45,28,62,40]],O:[[24,74,13],[76,74,13]],T:[[24,74,40,50,66,48,76,74],[40,50,52,74]]},
+ stairs:{h:[40,12],L:[[42,19,44,46],[44,46,58,50,62,62],[44,46,42,68,40,84],[42,24,48,42]],T:[[30,86,50,86,50,74,66,74,66,62,90,62]]},
+ swim:{h:[14,52],L:[[20,56,70,58],[70,58,94,62],[22,56,4,46],[30,56,46,70]],T:[[4,62,96,62]]},
+ rope:{h:[50,14],L:[[50,21,50,50],[50,50,46,80,48,86],[50,50,56,80,54,86],[50,26,36,46],[50,26,64,46]],T:[[36,46,32,92,68,92,64,46]]},
+ throw:{h:[50,30],L:[[50,37,50,62],[50,62,44,88],[50,62,58,88],[50,40,40,16],[50,40,60,16]],O:[[50,9,7]]},
+ wrist:{L:[[12,62,58,62],[58,62,72,50]],T:[[8,70,66,70]],C:[[76,46,5]],A:[[86,68,86,40]]},
+ grip:{L:[[10,62,52,62],[52,62,64,58]],O:[[72,58,10]],T:[[8,70,60,70]]},
+ hand:{L:[[30,88,30,58],[30,58,24,30],[30,58,36,26],[30,58,48,28],[30,58,58,36],[30,64,14,48]],A:[[70,60,88,44]]},
+ elbow:{h:[34,18],L:[[34,25,34,58],[34,58,30,88],[34,58,40,88],[34,30,34,52,58,40]],C:[[60,38,4]]},
+ neck:{L:[[50,54,50,72],[24,78,76,78]],O:[[50,38,14]],A:[[76,38,90,38],[24,38,10,38]],g:0},
+ thoracic:{h:[16,60],L:[[22,64,56,74],[56,74,70,60,80,88],[24,64,34,52]],O:[[38,80,8]]},
+ stretch:{h:[70,20],L:[[68,27,50,56],[50,56,62,70,62,88],[50,56,28,88],[66,31,88,32]],T:[[90,8,90,90]]},
+ breath:{h:[10,82],L:[[16,84,52,86],[52,86,66,66,80,86],[22,84,34,74,40,80]],A:[[38,66,38,56]]}
+};
+const PMAP=[
+ [/corda/i,'rope'],[/quadrupedia/i,'birddog'],[/salita scale/i,'stairs'],[/bottom-up|carry/i,'carry'],[/calf raise seduto/i,'sit'],
+ [/wall sit/i,'wallsit'],[/leg press/i,'legpress'],[/leg extension|terminal knee/i,'legext'],[/leg curl seduto/i,'sit'],[/leg curl sdraiato/i,'pronecurl'],[/leg curl su fitball/i,'bridge'],
+ [/nordic/i,'kneeling'],[/sit to stand/i,'sitstand'],[/affondi laterali/i,'sidelunge'],[/affond|split squat|bulgaro/i,'lunge'],[/step up|step down|salita scale|step aerobico/i,'stepup'],
+ [/box jump/i,'boxjump'],[/hop |saltelli monopodalici|hop$/i,'hop'],[/salt|drop jump|pogo/i,'jump'],[/squat/i,'squat'],
+ [/heel slide|scivolamento del tallone/i,'supknee'],[/slr|arto esteso/i,'slr'],[/quad set|isometria quadricipite/i,'supine'],
+ [/ponte.*monopod|hip thrust monopod/i,'bridge1'],[/ponte|hip thrust/i,'bridge'],[/stacco rumeno monopod|hip airplane/i,'balance'],
+ [/kettlebell swing|pull through/i,'swing'],[/stacco|good morning|hip hinge|jefferson|codman/i,'hinge'],
+ [/copenhagen|side plank/i,'sideplank'],[/clamshell/i,'clam'],[/abduzione anca su fianco|extrarotazione su fianco|open book|sleeper/i,'sidelying'],
+ [/monster walk|side walk|abduzione anca in piedi/i,'band'],[/adduzione con palla/i,'supknee'],[/fire hydrant|bird dog|rotazioni toraciche in quadrupedia/i,'birddog'],
+ [/cat-camel/i,'quad'],[/posizione del bambino/i,'child'],[/flessione da seduto/i,'seatedbend'],[/ginocchia al petto|rotazioni lombari/i,'kneechest'],
+ [/pelvic|ponte con marcia/i,'supknee'],[/respirazione/i,'breath'],[/dead bug/i,'deadbug'],[/hollow|crunch|curl-up/i,'crunch'],
+ [/superman|estensioni lombari|back extension|estensione cervicale prono/i,'proneext'],[/y-t-w/i,'ytw'],
+ [/plank|mountain|rollout/i,'plank'],[/push up|dip/i,'pushup'],[/pallof|woodchop|serratus|punch/i,'punch'],
+ [/calf raise|punte/i,'calf'],[/talloni|short foot|dorsiflessione|eversione|inversione|mobilizzazione caviglia/i,'toes'],
+ [/equilibrio|star excursion|y-balance/i,'balance'],[/stretching polpaccio|stretching piriforme/i,'stretch'],
+ [/extrarotazione assistita|elevazione assistita|bastone/i,'stick'],[/extrarotazione|intrarotazione|isometria extrarotatori|isometria abduttori/i,'er'],
+ [/alzate laterali|shrug|scaption/i,'lateral'],[/alzate frontali/i,'front'],[/shoulder press|landmine|wall slide|bottom-up/i,'press'],
+ [/rematore|face pull|retrazione scapolare/i,'row'],[/pulley|lat machine|trazioni/i,'pull'],[/panca con manubri/i,'bench'],[/cross-body/i,'standing'],
+ [/curl bicipiti|curl a martello|estensione tricipiti/i,'elbow'],[/presa|pallina|theraputty|wrist roller/i,'grip'],[/dita|pollice/i,'hand'],[/polso|prono-supinazione|deviazione|tyler/i,'wrist'],
+ [/cervical|collo|chin tuck|trapezio|elevatore/i,'neck'],[/toracic|rullo/i,'thoracic'],
+ [/farmer|suitcase|carry/i,'carry'],[/cambi di direzione|corsa a otto|scaletta|decelerazion/i,'agility'],[/corsa|accelerazion|skip|calciata|tapis/i,'run'],
+ [/cyclette|ellittica/i,'bike'],[/vogatore/i,'row'],[/nuoto/i,'swim'],[/corda/i,'rope'],[/palla medica/i,'throw'],[/camminata/i,'walk']
+];
+const AREA_PG={'Ginocchio':'squat','Anca':'bridge','Caviglia e piede':'calf','Spalla':'press','Gomito, polso e mano':'wrist','Rachide lombare':'hinge','Rachide cervicale e dorsale':'neck','Core':'plank','Sport e pliometria':'jump','Generale':'walk'};
+const pgOf=(name,area)=>{const m=PMAP.find(([r])=>r.test(name||''));return PG[m?m[1]:AREA_PG[area]||'standing']};
+function pgSvg(name,area,cls){
+  const p=pgOf(name,area),pts=a=>a.reduce((s,v,i)=>s+(i%2?','+v+' ':v),'');
+  return `<svg class="${cls||'pg'}" viewBox="0 0 100 100" aria-hidden="true">${p.g===0?'':'<line x1="6" y1="91" x2="94" y2="91" class="pgg"/>'}${(p.R||[]).map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="2" class="pgr"/>`).join('')}${(p.T||[]).map(t=>`<polyline points="${pts(t)}" class="pgt"/>`).join('')}${(p.O||[]).map(o=>`<circle cx="${o[0]}" cy="${o[1]}" r="${o[2]}" class="pgo"/>`).join('')}${(p.L||[]).map(l=>`<polyline points="${pts(l)}" class="pgl"/>`).join('')}${p.h?`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="7" class="pgh"/>`:''}${(p.C||[]).map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" class="pgh"/>`).join('')}${(p.A||[]).map(a=>{const ang=Math.atan2(a[3]-a[1],a[2]-a[0]),hx=a[2],hy=a[3],k=7;return `<polyline points="${a[0]},${a[1]} ${hx},${hy}" class="pga"/><polyline points="${hx-k*Math.cos(ang-.5)},${hy-k*Math.sin(ang-.5)} ${hx},${hy} ${hx-k*Math.cos(ang+.5)},${hy-k*Math.sin(ang+.5)}" class="pga"/>`}).join('')}</svg>`;
+}
+function pgPdf(d,x,y,s,name,area,col){
+  const p=pgOf(name,area),k=s/100,P=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([x+a[i]*k,y+a[i+1]*k]);return o};
+  d.rect(x,y,s,s,'#eef4f4');
+  if(p.g!==0)d.line(x+6*k,y+91*k,x+94*k,y+91*k,'#9fb0b3',1);
+  (p.R||[]).forEach(r=>d.rect(x+r[0]*k,y+r[1]*k,r[2]*k,r[3]*k,'#c9d6d8'));
+  (p.T||[]).forEach(t=>d.poly(P(t),'#8a9c9f',1.2));
+  (p.O||[]).forEach(o=>{d.dot(x+o[0]*k,y+o[1]*k,o[2]*k,col);d.dot(x+o[0]*k,y+o[1]*k,Math.max(0,o[2]*k-1.6),'#eef4f4')});
+  (p.L||[]).forEach(l=>d.poly(P(l),col,6*k));
+  if(p.h)d.dot(x+p.h[0]*k,y+p.h[1]*k,7*k,col);
+  (p.C||[]).forEach(c=>d.dot(x+c[0]*k,y+c[1]*k,c[2]*k,col));
+  (p.A||[]).forEach(a=>{const ang=Math.atan2(a[3]-a[1],a[2]-a[0]),hx=a[2],hy=a[3],q=7;d.poly(P([a[0],a[1],hx,hy]),RC.c2,2.4*k*2);d.poly(P([hx-q*Math.cos(ang-.5),hy-q*Math.sin(ang-.5),hx,hy,hx-q*Math.cos(ang+.5),hy-q*Math.sin(ang+.5)]),RC.c2,2.4*k*2)});
+}
+
 /* ---------- foto e video degli esercizi (IndexedDB) ---------- */
 let MEDIA=[],mdb=null;
 const exKey=n=>norm(n);
@@ -769,12 +884,12 @@ const thumbHtml=(m,i,n)=>`<button type="button" class="th" data-act="mView" data
 function exDetail(name){const e=allEx().find(x=>norm(x.name)===norm(name)),m=exMeta(name);F={kind:'exdet',name:e?.name||name,area:e?.area||'',link:m?.link||'',cues:m?.cues||''};drawExDet();openSheet()}
 function drawExDet(){
   const md=mediaOf(F.name);
-  shc.innerHTML=`<h2>${esc(F.name)}</h2>${F.area?`<p class="mut" style="margin-top:-12px">${esc(F.area)}</p>`:''}
+  shc.innerHTML=`<div style="display:flex;gap:14px;align-items:center">${pgSvg(F.name,F.area,'pgb')}<div><h2>${esc(F.name)}</h2>${F.area?`<p class="mut">${esc(F.area)}</p>`:''}</div></div>
   <form id="xf" style="display:grid;gap:16px">
   <fieldset><legend>Foto e video</legend>
    ${md.length?`<div class="ths">${md.map((m,i)=>`<div class="thw">${thumbHtml(m,i,F.name)}<span class="mut small">${m.type==='vid'?'Video':'Foto'} · ${fsize(m.size)}</span><button type="button" class="lnk small" data-act="mDel" data-id="${esc(m.id)}">Elimina</button></div>`).join('')}</div>`:'<p class="mut small">Nessuna foto o video per questo esercizio.</p>'}
    <div class="acts"><label class="btn file">Aggiungi foto<input type="file" id="m-img" accept="image/*" multiple hidden></label><label class="btn file">Aggiungi video<input type="file" id="m-vid" accept="video/*" hidden></label></div>
-   <p class="small mut" id="m-busy">Foto ridotte a 1600 px per occupare poco spazio. I video restano come sono: meglio clip brevi (10–30 s) registrate in 720p o 1080p, non in 4K. Se riprendi un paziente serve il suo consenso: meglio filmare te stesso o inquadrare solo il distretto.</p></fieldset>
+   <p class="small mut">Il disegno in alto è un pittogramma schematico del tipo di movimento: nella libreria e nelle schede viene sostituito dalla tua prima foto.</p><p class="small mut" id="m-busy">Foto ridotte a 1600 px per occupare poco spazio. I video restano come sono: meglio clip brevi (10–30 s) registrate in 720p o 1080p, non in 4K. Se riprendi un paziente serve il suo consenso: meglio filmare te stesso o inquadrare solo il distretto.</p></fieldset>
   <label>Link a un video (YouTube, Vimeo, Drive…)<input id="x-link" data-f="link" inputmode="url" value="${esc(F.link)}" placeholder="https://"></label>
   ${/^https?:\/\//i.test(F.link)?`<a class="lnk" href="${esc(F.link)}" target="_blank" rel="noopener">Apri il video collegato ↗</a>`:''}
   <label>Indicazioni per l'esecuzione<textarea id="x-cues" data-f="cues" placeholder="Posizione di partenza, cue verbali, errori da evitare, progressioni…">${esc(F.cues)}</textarea></label>
@@ -1028,7 +1143,7 @@ function drawSchedaForm(){
   <form id="schf" style="display:grid;gap:16px" onsubmit="return false">
   <label>Esercizi della seduta del<select id="sc-sid" data-f="sid" data-sredraw="1">${ss.slice().reverse().map(s=>`<option value="${esc(s.id)}" ${s.id===F.sid?'selected':''}>${esc(fd(s.date))} · ${s.ex.length} esercizi</option>`).join('')}</select></label>
   <fieldset><legend>Esercizi da inserire</legend><div style="display:grid;gap:6px">${ex.map((e,j)=>{const md=mediaOf(e.name),mt=exMeta(e.name);return `<label class="chk"><input type="checkbox" data-sel="${j}" ${F.sel[j]?'checked':''}> <span>${esc(e.name)} <span class="mut small">${esc(exTxt(e))}${md.length?' · '+md.length+' foto/video':''}${mt?.cues?' · indicazioni':''}${mt?.link?' · link':''}</span></span></label>`}).join('')}</div>
-   <label class="chk"><input type="checkbox" data-chk="photos" ${F.photos?'checked':''}> Inserisci le foto (fino a 2 per esercizio)</label>
+   <label class="chk"><input type="checkbox" data-chk="photos" ${F.photos?'checked':''}> Inserisci le immagini (fino a 2 foto per esercizio, oppure il pittogramma se non ci sono foto)</label>
    <p class="small mut">Foto, indicazioni e link si aggiungono dalla libreria (pagina Esercizi). I video salvati nell'app compaiono solo come immagine: per farli vedere a casa serve un link.</p></fieldset>
   <label>Nome sulla scheda (facoltativo)<input id="sc-name" placeholder="Il nome del paziente: non viene salvato" autocomplete="off"></label>
   <label>Quando farli<input id="sc-freq" data-f="freq" value="${esc(F.freq)}" placeholder="Es. 3 volte a settimana, a giorni alterni"></label>
@@ -1047,7 +1162,7 @@ async function buildScheda(p,o){
   if(o.msg.trim())d.box('Indicazioni generali',o.msg.trim());
   ex.forEach((e,k)=>{
     const mt=exMeta(e.name),im=pics[e.name]||[],gw=(d.cw-12)/2;
-    const ih=im.length?Math.min(170,Math.max(...im.map(x=>gw*x.h/x.w))):0;
+    const pgo=o.photos&&!im.length,ih=im.length?Math.min(170,Math.max(...im.map(x=>gw*x.h/x.w))):pgo?84:0;
     d.ensure(40+(ih?ih+10:0));d.y+=6;
     d.dot(M+10,d.y+9,10,RC.c1);d.text(M+10-d.tw(String(k+1),10,1)/2,d.y+12.5,String(k+1),10,1,'#ffffff');
     d.text(M+28,d.y+13,e.name,13,1);d.y+=24;
@@ -1055,6 +1170,7 @@ async function buildScheda(p,o){
     if(dose)d.para(dose,{b:1,c:RC.c1,ind:28,gap:2});
     if(e.note)d.para(e.note,{ind:28,gap:2});
     if(im.length){let x=M;im.forEach(i=>{let w=gw,h=gw*i.h/i.w;if(h>ih){h=ih;w=ih*i.w/i.h}d.img(x,d.y+4,w,h,i);if(i.vid){d.text(x+6,d.y+4+h-6,'fotogramma del video',7,1,'#ffffff')}x+=w+12});d.y+=ih+10}
+    if(pgo){pgPdf(d,M,d.y+4,84,e.name,allEx().find(x=>norm(x.name)===norm(e.name))?.area,RC.c1);d.y+=ih+10}
     if(mt?.cues)d.para(mt.cues,{ind:0,gap:2});
     if(mt?.link){d.ensure(14);const t='Guarda il video: '+mt.link,lines=d.wrap(t,d.cw,9);lines.forEach((l,j)=>{d.ensure(13);d.text(M,d.y+9,l,9,j?0:1,'#0b5d63');d.link(M,d.y,Math.min(d.cw,d.tw(l,9,j?0:1)),12,mt.link);d.y+=12.5});d.y+=2}
     d.y+=4;d.line(M,d.y,M+d.cw,d.y,'#e3eaeb',.6);d.y+=4;
