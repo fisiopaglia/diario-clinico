@@ -146,6 +146,7 @@ fieldset{background:var(--card);border-color:transparent;box-shadow:var(--sh),va
 .sh{background:var(--bg)}
 .row{background:var(--bg);border-color:transparent}
 .nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;min-height:36px}.chk input{width:22px;height:22px;flex:none;accent-color:var(--pri)}
 .crit{display:grid;gap:6px}.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .seg{display:flex;gap:4px}.seg button{min-height:40px;min-width:62px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
 .seg button[aria-pressed=true][data-v="0"]{background:var(--c1);border-color:var(--c1);color:var(--card)}.seg button[aria-pressed=true][data-v="1"]{background:var(--c3);border-color:var(--c3);color:var(--card)}.seg button[aria-pressed=true][data-v="2"]{background:var(--c2);border-color:var(--c2);color:var(--card)}
@@ -512,7 +513,7 @@ function vPatient(){
   return `<button class="lnk" data-act="go" data-v="pazienti">← Tutti i pazienti</button>
   <div class="phead"><div><h2><span class="av" style="background:${AREA_COL[p.area]||'#4b5d63'}">${esc((p.code.match(/\d+/)||[p.code.slice(0,2)])[0].slice(-3))}</span>${esc(p.code)}</h2><p>${esc([p.problem,p.area,p.side&&p.side!=='—'?'lato '+p.side:''].filter(Boolean).join(' · '))}</p>
   <p class="mut small">${p.start?'In carico dal '+esc(fd(p.start)):''}${p.goal?' · Obiettivo: '+esc(p.goal):''}${p.archived?' · Dimesso':''}${p.demo?' · Dati di esempio':''}</p>${p.note?`<p class="small" style="margin-top:4px">${esc(p.note)}</p>`:''}</div>
-  <div class="acts"><button class="btn pri" data-act="newS">Nuova seduta</button><button class="btn" data-act="editP">Modifica</button><button class="btn" data-act="archP">${p.archived?'Riprendi in cura':'Dimetti'}</button><button class="btn ghost" data-act="delP">Elimina</button></div></div>
+  <div class="acts"><button class="btn pri" data-act="newS">Nuova seduta</button><button class="btn" data-act="report">Condividi PDF</button><button class="btn" data-act="editP">Modifica</button><button class="btn" data-act="archP">${p.archived?'Riprendi in cura':'Dimetti'}</button><button class="btn ghost" data-act="delP">Elimina</button></div></div>
   ${ss.length?`<div class="kpis">
    <div class="kpi"><span class="mut small">Sedute</span><b>${ss.length}</b><span class="mut small">dal ${esc(fds(first.date))}</span></div>
    <div class="kpi"><span class="mut small">Dolore a inizio seduta</span><b>${fmt(pre[pre.length-1]?.painPre)}</b>${dP!=null?`<span class="small ${dP<0?'up':dP>0?'down':''}">${dP<0?'':'+'}${fmt(dP)} rispetto alla prima</span>`:''}</div>
@@ -720,6 +721,165 @@ function showCopy(txt){
 }
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);markBk();toast('Backup copiato negli appunti')}catch(e){showCopy(t)}}
 
+/* ---------- report PDF (generato sul dispositivo, senza librerie) ---------- */
+const HW=['278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584',
+'278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'].map(x=>x.split(' ').map(Number));
+const W1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const PREP={'→':'->','←':'<-','↓':'giù','↑':'su','≥':'>=','≤':'<=','−':'-','\u2009':' ','\u202f':' '};
+const prep=s=>[...String(s??'')].map(c=>PREP[c]??c).join('');
+const cwid=(ch,b)=>{const base=ch.normalize('NFD')[0],c=base.codePointAt(0);if(c>=32&&c<=126)return HW[b?1:0][c-32];return ({'–':556,'—':1000,'·':278,'°':400,'’':b?278:222,'‘':b?278:222,'“':b?500:333,'”':b?500:333,'…':1000,'•':350,'×':584})[ch]??556};
+const pdfEnc=s=>[...s].map(ch=>{let c=ch.codePointAt(0);if(c<32)c=32;else if(c>255||(c>=128&&c<160))c=W1252[c]??63;const o=String.fromCharCode(c);return o==='('||o===')'||o==='\\'?'\\'+o:o}).join('');
+function PDF(){
+  const W=595.28,H=841.89,M=40,pages=[];let cur=null;
+  const col=h=>{const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ')};
+  const f=n=>(+n).toFixed(2);
+  const d={W,H,M,y:M,cw:W-2*M};
+  d.newPage=()=>{cur=[];pages.push(cur);d.y=M};
+  d.tw=(s,sz=10,b=0)=>[...prep(s)].reduce((a,c)=>a+cwid(c,b),0)*sz/1000;
+  d.text=(x,y,s,sz=10,b=0,c='#1b2a2e')=>{const t=prep(s);if(t)cur.push(`BT /F${b?2:1} ${sz} Tf ${col(c)} rg ${f(x)} ${f(H-y)} Td (${pdfEnc(t)}) Tj ET`)};
+  d.textR=(x,y,s,sz,b,c)=>d.text(x-d.tw(s,sz,b),y,s,sz,b,c);
+  d.line=(x1,y1,x2,y2,c='#cfd9db',w=.6)=>cur.push(`${col(c)} RG ${w} w ${f(x1)} ${f(H-y1)} m ${f(x2)} ${f(H-y2)} l S`);
+  d.rect=(x,y,w,h,c)=>cur.push(`${col(c)} rg ${f(x)} ${f(H-y-h)} ${f(w)} ${f(h)} re f`);
+  d.poly=(pts,c,w=1.4)=>{if(pts.length>1)cur.push(`${col(c)} RG ${w} w 1 J 1 j ${pts.map((p,i)=>f(p[0])+' '+f(H-p[1])+(i?' l':' m')).join(' ')} S`)};
+  d.dot=(x,y,r,c)=>{const k=.5523*r,Y=H-y;cur.push(`${col(c)} rg ${f(x+r)} ${f(Y)} m ${f(x+r)} ${f(Y+k)} ${f(x+k)} ${f(Y+r)} ${f(x)} ${f(Y+r)} c ${f(x-k)} ${f(Y+r)} ${f(x-r)} ${f(Y+k)} ${f(x-r)} ${f(Y)} c ${f(x-r)} ${f(Y-k)} ${f(x-k)} ${f(Y-r)} ${f(x)} ${f(Y-r)} c ${f(x+k)} ${f(Y-r)} ${f(x+r)} ${f(Y-k)} ${f(x+r)} ${f(Y)} c f`)};
+  d.wrap=(s,w,sz=10,b=0)=>{const out=[];String(s??'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(wd=>{while(d.tw(wd,sz,b)>w&&wd.length>1){let k=wd.length;while(k>1&&d.tw(wd.slice(0,k),sz,b)>w)k--;if(line){out.push(line);line=''}out.push(wd.slice(0,k));wd=wd.slice(k)}const t=line?line+' '+wd:wd;if(d.tw(t,sz,b)<=w)line=t;else{out.push(line);line=wd}});out.push(line)});return out.length?out:['']};
+  d.ensure=h=>{if(d.y+h>H-M-18)d.newPage()};
+  d.para=(s,o={})=>{const sz=o.sz||9.5,lh=sz*1.38,x=M+(o.ind||0);d.wrap(s,d.cw-(o.ind||0),sz,o.b).forEach(l=>{d.ensure(lh);d.text(x,d.y+sz,l,sz,o.b,o.c);d.y+=lh});d.y+=o.gap??4};
+  d.h2=s=>{d.ensure(70);d.y+=8;d.text(M,d.y+13,s,13,1,'#0b5d63');d.line(M,d.y+19,M+d.cw,d.y+19,'#0b5d63',.8);d.y+=28};
+  d.h3=s=>{d.ensure(40);d.text(M,d.y+10,s,10,1);d.y+=16};
+  d.kv=rows=>{rows.filter(r=>r[1]).forEach(([k,v])=>{const l=d.wrap(v,d.cw-118,9.5);d.ensure(l.length*13+2);d.text(M,d.y+9.5,k,9,1,'#4b5d63');l.forEach((t,j)=>d.text(M+118,d.y+9.5+j*13,t,9.5));d.y+=l.length*13+3});d.y+=4};
+  d.box=(t,s)=>{const l=d.wrap(s,d.cw-24,9.5),h=l.length*13+28;d.ensure(h+6);d.rect(M,d.y,d.cw,h,'#fbf3e4');d.rect(M,d.y,3,h,'#9a6b00');d.text(M+12,d.y+15,t,9,1,'#9a6b00');l.forEach((x,j)=>d.text(M+12,d.y+29+j*13,x,9.5));d.y+=h+10};
+  d.table=(cols,rows,o={})=>{
+    const sz=o.sz||8.5,lh=sz*1.3,pad=4,ws=cols.map(c=>c.w*d.cw);
+    const head=()=>{const hl=cols.map((c,i)=>d.wrap(c.h,ws[i]-2*pad,sz,1)),hh=Math.max(...hl.map(l=>l.length))*lh+2*pad;d.ensure(hh+lh+2*pad);d.rect(M,d.y,d.cw,hh,'#e6f0f0');let x=M;hl.forEach((l,i)=>{l.forEach((t,j)=>d.text(x+pad,d.y+pad+sz+j*lh-1,t,sz,1,'#0b5d63'));x+=ws[i]});d.y+=hh};
+    head();
+    rows.forEach(r=>{const cl=r.map((v,i)=>d.wrap(v==null?'':String(v),ws[i]-2*pad,sz,cols[i].b?1:0)),rh=Math.max(1,...cl.map(l=>l.length))*lh+2*pad;
+      if(d.y+rh>H-M-18){d.newPage();head()}
+      let x=M;cl.forEach((l,i)=>{l.forEach((t,j)=>d.text(x+pad,d.y+pad+sz+j*lh-1,t,sz,cols[i].b?1:0,r.c?.[i]||'#1b2a2e'));x+=ws[i]});d.y+=rh;d.line(M,d.y,M+d.cw,d.y,'#dde5e6',.5)});
+    d.y+=10};
+  d.chart=(x,y0,w,h,c)=>{
+    d.text(x,y0+10,c.title,9.5,1);
+    const ser=c.series.filter(s=>s.pts.length);let lx=x;
+    ser.forEach(s=>{const t=s.label+' '+fmt(s.pts[s.pts.length-1][1])+(c.unit?' '+c.unit:'');d.rect(lx,y0+17,7,7,s.color);d.text(lx+10,y0+24,t,7.5,0,'#4b5d63');lx+=14+d.tw(t,7.5)+6});
+    const px=x+24,py=y0+34,pw=w-30,ph=h-50;
+    const all=ser.flatMap(s=>s.pts);if(!all.length){d.text(px,py+20,'Nessun dato',8.5,0,'#6b7c80');return}
+    let lo=c.min??Math.min(...all.map(p=>p[1])),hi=c.max??Math.max(...all.map(p=>p[1]));
+    if(c.min==null||c.max==null){const pad=(hi-lo)*.15||Math.abs(hi)*.1||1;if(c.min==null)lo-=pad;if(c.max==null)hi+=pad}
+    if(hi===lo)hi=lo+1;
+    let n=4;if(c.min!=null&&c.max!=null){const r=hi-lo;n=r%5===0&&r/5<=20?5:4}else{const raw=(hi-lo)/4,m=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw);if(c.min==null)lo=Math.floor(lo/st)*st;if(c.max==null)hi=Math.ceil(hi/st)*st;n=Math.round((hi-lo)/st)}
+    const ts=all.map(p=>pd(p[0]).getTime());let t0=Math.min(...ts),t1=Math.max(...ts);const one=t0===t1;if(one){t0-=864e5;t1+=864e5}
+    const X=t=>px+(t-t0)/(t1-t0)*pw,Y=v=>py+ph-(v-lo)/(hi-lo)*ph,big=hi-lo>=8;
+    for(let k=0;k<=n;k++){const v=lo+(hi-lo)*k/n,yy=Y(v);d.line(px,yy,px+pw,yy,k?'#e3eaeb':'#9fb0b3',k?.4:.7);d.textR(px-3,yy+2.5,big?String(Math.round(v)):fmt(v),6.5,0,'#6b7c80')}
+    const ds=[...new Set(all.map(p=>p[0]))].sort();
+    d.text(one?X(pd(ds[0]).getTime())-10:px,py+ph+10,fds(ds[0]),6.5,0,'#6b7c80');if(ds.length>1)d.textR(px+pw,py+ph+10,fds(ds[ds.length-1]),6.5,0,'#6b7c80');
+    ser.forEach(s=>{const pts=s.pts.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(p=>[X(pd(p[0]).getTime()),Y(p[1])]);d.poly(pts,s.color);pts.forEach(p=>d.dot(p[0],p[1],1.9,s.color))});
+  };
+  d.charts=list=>{const gw=(d.cw-16)/2,gh=150;for(let i=0;i<list.length;i+=2){d.ensure(gh+8);d.chart(M,d.y,gw,gh,list[i]);if(list[i+1])d.chart(M+gw+16,d.y,gw,gh,list[i+1]);d.y+=gh+8}};
+  d.out=(title,foot)=>{
+    pages.forEach((pg,i)=>{cur=pg;d.line(M,H-30,W-M,H-30,'#cfd9db',.5);d.text(M,H-18,foot,7.5,0,'#6b7c80');d.textR(W-M,H-18,'Pagina '+(i+1)+' di '+pages.length,7.5,0,'#6b7c80')});
+    const o=[null,'<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
+    pages.forEach(pg=>{const pi=o.length,st=pg.join('\n');kids.push(pi+' 0 R');o.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pi+1} 0 R >>`);o.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`)});
+    o[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+    const info=o.length;o.push(`<< /Title (${pdfEnc(prep(title))}) /Producer (Diario clinico) /CreationDate (D:${today().replace(/-/g,'')}) >>`);
+    let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];
+    for(let i=1;i<o.length;i++){off[i]=s.length;s+=i+' 0 obj\n'+o[i]+'\nendobj\n'}
+    const xr=s.length;s+='xref\n0 '+o.length+'\n0000000000 65535 f \n'+off.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+o.length+' /Root 1 0 R /Info '+info+' 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
+    const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
+  return d;
+}
+const RC={c1:'#0b5d63',c2:'#c4401c',c3:'#9a6b00'},RSIDE={Sx:RC.c2,Dx:RC.c1,Bilaterale:RC.c3,'':RC.c3};
+const RSECS=[['sum','Riepilogo degli indicatori'],['pain','Dolore, sonno e fatica (grafici)'],['tests','Test di forza, funzionali e qualitativi'],['mov','Analisi del movimento'],['qs','Questionari'],['ex','Programma di esercizi'],['diary','Diario delle sedute']];
+function buildReport(p,o){
+  const all=sessOf(p.id),ss=o.days?all.filter(s=>s.date>=addDays(today(),-o.days)):all,M=40;
+  const d=PDF();d.newPage();
+  d.rect(0,0,d.W,74,RC.c1);d.text(M,34,'Monitoraggio clinico',19,1,'#ffffff');d.text(M,55,'Paziente '+p.code+' · report del '+fd(today()),10,0,'#d6ecec');
+  d.y=96;
+  d.kv([['Problema',p.problem],['Distretto',[p.area,p.side&&p.side!=='—'?'lato '+p.side:''].filter(Boolean).join(' · ')],['In carico dal',fd(p.start)],['Obiettivo',p.goal],['Periodo',ss.length?fd(ss[0].date)+' – '+fd(ss[ss.length-1].date)+' · '+ss.length+(ss.length>1?' sedute':' seduta'):'nessuna seduta nel periodo scelto'],['Redatto da',o.sign]]);
+  if(o.msg.trim())d.box('Nota per il collega',o.msg.trim());
+  if(!ss.length){d.para('Nessuna seduta registrata nel periodo scelto.');return d.out('Monitoraggio '+p.code,'Monitoraggio clinico · '+p.code)}
+  const first=(get)=>{const v=ss.map(s=>[s.date,get(s)]).filter(x=>x[1]!=null);return v.length?{a:v[0],b:v[v.length-1],n:v.length}:null};
+  const qNames=[...new Set(ss.flatMap(s=>(s.qs||[]).map(q=>q.name)))];
+  const qSer=n=>ss.flatMap(s=>(s.qs||[]).filter(q=>q.name===n).map(q=>[s.date,q.score]));
+  const mNames=[...new Set(ss.flatMap(s=>(s.mov||[]).map(m=>m.name)))];
+  const mSer=(n,sd)=>ss.flatMap(s=>(s.mov||[]).filter(m=>m.name===n&&(m.side||'')===sd).map(m=>[s.date,movQ(m)])).filter(x=>x[1]!=null);
+  const mSides=n=>[...new Set(ss.flatMap(s=>(s.mov||[]).filter(m=>m.name===n).map(m=>m.side||'')))];
+  const tNames=[...new Set(ss.flatMap(s=>(s.tests||[]).filter(t=>t.kind==='q'&&t.name).map(t=>t.name)))];
+  const tRows=n=>ss.flatMap(s=>(s.tests||[]).filter(t=>t.kind==='q'&&t.name===n).map(t=>({d:s.date,t})));
+  const sd=(x,y)=>[x!=null&&x!==''?'Sx '+x:'',y!=null&&y!==''?'Dx '+y:''].filter(Boolean).join(' · ');
+  const vari=(a,b,better,mic)=>{const df=b-a;if(!df)return 'invariato';const good=better?(better==='low'?df<0:df>0):null;return (df>0?'+':'')+fmt(df)+(good==null?'':good?' (migliorato)':' (peggiorato)')+(mic?Math.abs(df)>=mic?', oltre la MIC':', sotto la MIC':'')};
+  if(o.secs.sum){d.h2('Riepilogo');
+    const rows=[];
+    [['Dolore a inizio seduta (0–10)',s=>s.painPre,'low'],['Dolore a fine seduta (0–10)',s=>s.painPost,'low'],['Dolore massimo 24 h dopo la seduta (0–10)',s=>s.pain24,'low'],['Qualità del sonno (0–10)',s=>s.sleep,'high'],['Fatica percepita (0–10)',s=>s.fatigue,null]].forEach(([l,g,bt])=>{const r=first(g);if(r)rows.push([l,fmt(r.a[1])+'  ('+fds(r.a[0])+')',fmt(r.b[1])+'  ('+fds(r.b[0])+')',r.n>1?vari(r.a[1],r.b[1],bt):'una sola misura'])});
+    qNames.forEach(n=>{const v=qSer(n),k=qInfo(n);rows.push([n,fmt(v[0][1])+'  ('+fds(v[0][0])+')',fmt(v[v.length-1][1])+'  ('+fds(v[v.length-1][0])+')',v.length>1?vari(v[0][1],v[v.length-1][1],k?.better,k?.mic):'una sola misura'])});
+    tNames.forEach(n=>{const r=tRows(n),L=r.map(x=>[x.d,lsi(x.t,p.side)]).filter(x=>x[1]!=null);if(L.length)rows.push(['Simmetria '+n+' (%)',fmt(L[0][1])+'  ('+fds(L[0][0])+')',fmt(L[L.length-1][1])+'  ('+fds(L[L.length-1][0])+')',L.length>1?vari(L[0][1],L[L.length-1][1],'high'):'una sola misura'])});
+    mNames.forEach(n=>mSides(n).forEach(s=>{const v=mSer(n,s);if(v.length)rows.push(['Qualità '+n+(s?' '+s:'')+' (%)',fmt(v[0][1])+'  ('+fds(v[0][0])+')',fmt(v[v.length-1][1])+'  ('+fds(v[v.length-1][0])+')',v.length>1?vari(v[0][1],v[v.length-1][1],'high'):'una sola misura'])}));
+    d.table([{h:'Indicatore',w:.38,b:1},{h:'Primo',w:.18},{h:'Ultimo',w:.18},{h:'Variazione',w:.26}],rows);
+    const g=ss.filter(s=>s.glob!=null).pop();if(g)d.para('Cambiamento percepito dal paziente dall\'inizio del percorso ('+fd(g.date)+'): '+(GLOB.find(x=>x[0]===g.glob)?.[1]||g.glob)+'.');
+  }
+  if(o.secs.pain){d.h2('Dolore, sonno e fatica');
+    d.charts([{title:'Dolore (0–10)',min:0,max:10,series:[{label:'Inizio',color:RC.c2,pts:ss.filter(s=>s.painPre!=null).map(s=>[s.date,s.painPre])},{label:'Fine',color:RC.c1,pts:ss.filter(s=>s.painPost!=null).map(s=>[s.date,s.painPost])},{label:'24 h',color:RC.c3,pts:ss.filter(s=>s.pain24!=null).map(s=>[s.date,s.pain24])}]},
+      {title:'Sonno e fatica (0–10)',min:0,max:10,series:[{label:'Sonno',color:RC.c1,pts:ss.filter(s=>s.sleep!=null).map(s=>[s.date,s.sleep])},{label:'Fatica',color:RC.c2,pts:ss.filter(s=>s.fatigue!=null).map(s=>[s.date,s.fatigue])}]}]);
+  }
+  const qual=ss.flatMap(s=>(s.tests||[]).filter(t=>t.kind==='l'&&t.name).map(t=>[fds(s.date),t.name,[t.esito,t.note].filter(Boolean).join(' · ')]));
+  if(o.secs.tests&&(tNames.length||qual.length)){d.h2('Test');
+    if(tNames.length){d.table([{h:'Test',w:.34,b:1},{h:'Prima misura',w:.24},{h:'Ultima misura',w:.24},{h:'Simmetria ultima',w:.18}],tNames.map(n=>{const r=tRows(n),a=r[0],b=r[r.length-1],u=b.t.unit?' '+b.t.unit:'',L=lsi(b.t,p.side);return [n,fds(a.d)+': '+sd(a.t.sx,a.t.dx)+u,r.length>1?fds(b.d)+': '+sd(b.t.sx,b.t.dx)+u:'–',L!=null?fmt(L)+'%':'–']}));
+      if(p.side==='Sx'||p.side==='Dx')d.para('Simmetria: lato '+p.side+' rispetto al controlaterale, in percentuale.',{sz:8,c:'#6b7c80'});
+      const ch=tNames.filter(n=>tRows(n).length>1).slice(0,6).map(n=>{const r=tRows(n),u=r.find(x=>x.t.unit)?.t.unit||'';return {title:n+(u?' ('+u+')':''),unit:u,series:[{label:'Sx',color:RC.c2,pts:r.filter(x=>num(x.t.sx)!=null).map(x=>[x.d,num(x.t.sx)])},{label:'Dx',color:RC.c1,pts:r.filter(x=>num(x.t.dx)!=null).map(x=>[x.d,num(x.t.dx)])}]}});
+      if(ch.length)d.charts(ch)}
+    if(qual.length){d.h3('Test qualitativi');d.table([{h:'Data',w:.14},{h:'Test',w:.36,b:1},{h:'Esito e note',w:.5}],qual)}
+  }
+  if(o.secs.mov&&mNames.length){d.h2('Analisi del movimento');
+    d.para('Qualità del gesto: 100% = nessun compenso osservato. Ogni criterio è giudicato corretto, con compenso lieve o con compenso marcato. È una griglia di osservazione clinica, non una scala validata.',{sz:8.5,c:'#4b5d63'});
+    d.charts(mNames.map(n=>({title:n+' – qualità (%)',min:0,max:100,unit:'%',series:mSides(n).map(s=>({label:s||'Qualità',color:RSIDE[s]||RC.c1,pts:mSer(n,s)}))})));
+    const last=mNames.flatMap(n=>mSides(n).map(s=>{const r=ss.flatMap(x=>(x.mov||[]).filter(m=>m.name===n&&(m.side||'')===s).map(m=>({d:x.date,m})));return r[r.length-1]}).filter(Boolean));
+    d.table([{h:'Gesto',w:.24,b:1},{h:'Ultima valutazione',w:.16},{h:'Compensi osservati',w:.6}],last.map(r=>{const cl=r.m.cl||movCrit(r.m.name),f=(r.m.crit||[]).map((v,j)=>v?cl[j]+(v===2?' (marcato)':' (lieve)'):'').filter(Boolean);return [r.m.name+(r.m.side?' '+r.m.side:''),fds(r.d)+' · '+(movQ(r.m)!=null?movQ(r.m)+'%':'–'),[f.join(', ')||'nessun compenso',r.m.pain!==''&&r.m.pain!=null?'dolore '+r.m.pain+'/10':'',o.notes?r.m.note:''].filter(Boolean).join(' · ')]}));
+  }
+  if(o.secs.qs&&qNames.length){d.h2('Questionari');
+    d.table([{h:'Questionario',w:.34,b:1},{h:'Primo',w:.15},{h:'Ultimo',w:.15},{h:'Variazione',w:.36}],qNames.map(n=>{const v=qSer(n),k=qInfo(n);return [n+(k?' ('+k.min+'–'+k.max+', '+(k.better==='low'?'più basso = meglio':'più alto = meglio')+')':''),fmt(v[0][1])+' ('+fds(v[0][0])+')',fmt(v[v.length-1][1])+' ('+fds(v[v.length-1][0])+')',v.length>1?vari(v[0][1],v[v.length-1][1],k?.better,k?.mic):'una sola misura']}));
+    const al=ss.filter(s=>(s.qs||[]).some(q=>q.name==='PHQ-9'&&q.items&&q.items[8]>0));if(al.length)d.para('Attenzione: domanda 9 del PHQ-9 positiva il '+al.map(s=>fd(s.date)).join(', ')+'.',{b:1,c:RC.c2});
+    const ch=qNames.filter(n=>qSer(n).length>1).slice(0,6).map(n=>{const k=qInfo(n);return {title:n,min:k?.min,max:k?.max,unit:k?.unit==='%'?'%':'',series:[{label:'Punteggio',color:RC.c1,pts:qSer(n)}]}});
+    if(ch.length)d.charts(ch);
+  }
+  const lastEx=ss.filter(s=>(s.ex||[]).length).pop();
+  if(o.secs.ex&&lastEx){d.h2('Programma di esercizi');d.para('Esercizi dell\'ultima seduta ('+fd(lastEx.date)+'), con il confronto con la prima volta nel periodo.',{sz:8.5,c:'#4b5d63'});
+    d.table([{h:'Esercizio',w:.32,b:1},{h:'Serie × rip',w:.14},{h:'Carico',w:.12},{h:'Prima volta',w:.2},{h:'Note',w:.22}],lastEx.ex.map(e=>{const f=ss.find(s=>(s.ex||[]).some(x=>norm(x.name)===norm(e.name))),fe=f?.ex.find(x=>norm(x.name)===norm(e.name));return [e.name,[e.sets,e.reps].filter(Boolean).join(' × '),e.kg?e.kg+' kg':'',f&&f.id!==lastEx.id?fds(f.date)+': '+exTxt(fe):'',e.note]}));
+  }
+  if(o.secs.diary){d.h2('Diario delle sedute');
+    d.table([{h:'Data',w:.11,b:1},{h:'Dolore inizio → fine',w:.13},{h:'24 h',w:.07},{h:'Sonno',w:.08},{h:'Fatica',w:.08},{h:'Risposta alla precedente',w:.13},{h:o.notes?'Sensazioni e note':'Sensazioni',w:.4}],
+      ss.map(s=>[fds(s.date),fmt(s.painPre)+' → '+fmt(s.painPost),fmt(s.pain24),fmt(s.sleep),fmt(s.fatigue),s.resp?RESP.find(r=>r[0]===s.resp)?.[1]||s.resp:'–',[(s.feel||[]).join(', '),o.notes?s.note:''].filter(Boolean).join(' · ')]),{sz:8});
+  }
+  d.y+=6;d.para('Dati riferiti dal paziente e rilevati dal fisioterapista durante le sedute. I punteggi dei questionari sono calcolati secondo le regole indicate nell\'app; la MIC è indicativa e dipende dalla popolazione di riferimento.',{sz:7.5,c:'#6b7c80'});
+  return d.out('Monitoraggio clinico '+p.code,'Monitoraggio clinico · '+p.code+' · '+fd(today()));
+}
+const SK='diario-clinico-firma';
+function reportForm(p){
+  let sign='';try{sign=localStorage.getItem(SK)||''}catch(e){}
+  F={kind:'report',pid:p.id,days:'',secs:Object.fromEntries(RSECS.map(s=>[s[0],true])),notes:false,msg:'',sign};
+  drawReportForm();openSheet();
+}
+function drawReportForm(){
+  const p=S.patients[F.pid];
+  shc.innerHTML=`<h2>Condividi il monitoraggio · ${esc(p?.code||'')}</h2>
+  <form id="rf" style="display:grid;gap:16px" onsubmit="return false">
+  <label style="max-width:280px">Periodo<select id="r-days" data-f="days"><option value="">Tutto il percorso</option>${[30,60,90].map(n=>`<option value="${n}" ${String(F.days)===String(n)?'selected':''}>Ultimi ${n} giorni</option>`).join('')}</select></label>
+  <fieldset><legend>Cosa includere</legend><div style="display:grid;gap:8px">${RSECS.map(([k,l])=>`<label class="chk"><input type="checkbox" data-sec="${k}" ${F.secs[k]?'checked':''}> ${esc(l)}</label>`).join('')}
+   <label class="chk"><input type="checkbox" data-chk="notes" ${F.notes?'checked':''}> Includi le note scritte nelle sedute</label></div>
+   <p class="small mut">Le note sono escluse di default: rileggile prima, potrebbero contenere nomi o dettagli che non servono al collega.</p></fieldset>
+  <label>Nota per il collega (facoltativa)<textarea id="r-msg" data-f="msg" placeholder="Es. quesito clinico, motivo dell'invio, cosa ti serve sapere…">${esc(F.msg)}</textarea></label>
+  <label>Redatto da<input id="r-sign" data-f="sign" value="${esc(F.sign)}" placeholder="Il tuo nome e qualifica"></label>
+  <p class="small mut">Il report contiene dati sulla salute. Invialo solo a colleghi coinvolti nella cura e con il consenso del paziente, preferibilmente con mail professionale o PEC, non in gruppi di chat. Il codice non rende anonimo il dato per chi conosce il paziente.</p>
+  <div class="foot"><button type="button" class="btn" data-act="close">Annulla</button><button type="button" class="btn" data-act="pdfDl">Scarica PDF</button><button type="button" class="btn pri" data-act="pdfSh">Condividi</button></div></form>`;
+}
+async function sendPdf(share){
+  const p=S.patients[F.pid];if(!p)return;
+  try{localStorage.setItem(SK,F.sign||'')}catch(e){}
+  let bytes;try{bytes=buildReport(p,{...F,days:F.days?+F.days:0,msg:F.msg||'',sign:(F.sign||'').trim()})}catch(e){console.error(e);toast('Non sono riuscito a creare il PDF');return}
+  const name='monitoraggio-'+p.code.replace(/[^\w-]+/g,'_')+'-'+today()+'.pdf',blob=new Blob([bytes],{type:'application/pdf'});
+  if(share){try{const file=new File([blob],name,{type:'application/pdf'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Monitoraggio clinico '+p.code});toast('Report pronto');return}}catch(e){if(e?.name==='AbortError')return}
+    toast('Condivisione non disponibile qui: scarico il file')}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(!share)toast('PDF scaricato');
+}
+
 /* ---------- dati di esempio ---------- */
 async function demo(){
   const t=today(),mk=(code,problem,area,side,start,goal)=>({id:uid(),code,problem,area,side,start,goal,note:'',archived:false,demo:true,createdAt:new Date().toISOString()});
@@ -789,6 +949,9 @@ document.addEventListener('click',async e=>{
   case 'copyPrev':{const prev=sessOf(F.pid).filter(s=>s.id!==F.id&&s.date<=F.date).pop();if(prev){F.ex=[...F.ex.filter(x=>x.name.trim()),...clone(prev.ex||[])];redrawRows('ex')}break}
   case 'addT':F.tests.push({name:'',kind:'q',unit:'',sx:'',dx:'',esito:'',note:''});redrawRows('t');$('#t-'+(F.tests.length-1)+'-name').focus();break;
   case 'rmT':F.tests.splice(i,1);redrawRows('t');break;
+  case 'report':if(p)reportForm(p);break;
+  case 'pdfSh':await sendPdf(true);break;
+  case 'pdfDl':await sendPdf(false);break;
   case 'addM':F.mov.push({name:'',side:'',crit:[],pain:'',note:''});redrawRows('m');$('#m-'+(F.mov.length-1)+'-name').focus();break;
   case 'rmM':F.mov.splice(i,1);redrawRows('m');break;
   case 'mc':{const m=F.mov[i],j=+b.dataset.j,v=+b.dataset.v;m.crit[j]=m.crit[j]===v?null:v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===m.crit[j]));const q=movQ(m),h=$('#m-'+i+'-q');if(h)h.innerHTML=q!=null?'Qualità del gesto: <b>'+q+'%</b> ('+m.crit.filter(x=>x!=null).length+' criteri su '+m.crit.length+')':'Segna almeno un criterio';saveDraft();break}
@@ -831,6 +994,8 @@ app.addEventListener('submit',e=>{
 shc.addEventListener('input',e=>{
   const t=e.target;if(!F)return;setTimeout(saveDraft,0);
   if(t.value==='__altro')return;
+  if(t.dataset.sec){F.secs[t.dataset.sec]=t.checked;return}
+  if(t.dataset.chk){F[t.dataset.chk]=t.checked;return}
   if(t.dataset.f){F[t.dataset.f]=t.dataset.f==='glob'?(t.value===''?null:+t.value):t.value}
   else if(t.dataset.scale){const k=t.dataset.scale;F[k]=+t.value;$('#o-'+k).textContent=t.value;$('#sc-'+k).classList.remove('unset')}
   else if(t.dataset.row){const r=F[t.dataset.row][+t.dataset.i];r[t.dataset.k]=t.value;
@@ -890,7 +1055,7 @@ function start(d){
   if(d.view)S.view=d.view;if(d.pid)S.pid=d.pid;
   const h=location.hash.slice(1);if(!d.view&&['pazienti','esercizi','backup'].includes(h))S.view=h;
   render();
-  init().then(()=>{if(d.draft&&!F){F=d.draft;if(F.kind==='patient')drawPatientForm();else drawSessionForm();openSheet()}});
+  init().then(()=>{if(d.draft&&!F){F=d.draft;if(F.kind==='patient')drawPatientForm();else if(F.kind==='report')drawReportForm();else drawSessionForm();openSheet()}});
 }
 let saved={};try{saved=JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){}
 start(saved);
