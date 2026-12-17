@@ -146,6 +146,19 @@ fieldset{background:var(--card);border-color:transparent;box-shadow:var(--sh),va
 .sh{background:var(--bg)}
 .row{background:var(--bg);border-color:transparent}
 .nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.exi .exn{flex:1;text-align:left;background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:40px}
+.exi .exn img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
+.mchip{font-size:12px;font-weight:700;color:var(--pri);border:1px solid var(--pri);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.thw{display:grid;gap:2px;justify-items:start}
+.th{position:relative;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);padding:0;cursor:pointer;display:grid;place-items:center;font-weight:600;color:var(--mut)}
+.th img{width:100%;height:100%;object-fit:cover}.play{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55)}.play:after{content:"";position:absolute;left:13px;top:9px;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.btn.file{display:inline-flex;align-items:center;cursor:pointer}
+#viewer{position:fixed;inset:0;z-index:30;background:#050c0d;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#viewer[hidden]{display:none}
+.vtop{display:flex;align-items:center;gap:12px;padding:10px 14px}.vtop b{flex:1}.vtop button{background:none;border:0;color:#fff;font-size:30px;width:44px;height:44px;cursor:pointer}
+.vbody{flex:1;min-height:0;display:grid;place-items:center;padding:0 8px}.vbody img,.vbody video{max-width:100%;max-height:100%;border-radius:8px}
+.vbot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px}.vbot .btn{background:#1d2a2c;color:#fff;border-color:#33484b}
+.vcues{max-height:28vh;overflow:auto;margin:0 14px 12px;padding:10px 12px;background:#132022;border-radius:10px;font-size:15px;white-space:pre-wrap}
 .chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;min-height:36px}.chk input{width:22px;height:22px;flex:none;accent-color:var(--pri)}
 .crit{display:grid;gap:6px}.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
 .seg{display:flex;gap:4px}.seg button{min-height:40px;min-width:62px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
@@ -197,6 +210,7 @@ select{appearance:none;-webkit-appearance:none;background:var(--card) url("data:
   <a href="#backup" data-v="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Backup</a>
 </nav>
 <div id="sheet" hidden role="dialog" aria-modal="true"><div class="sh" id="shc"></div></div>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Foto e video"></div>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" type="button">Annulla</button></div>
 <datalist id="dl-areas"></datalist>
 <datalist id="dl-ex"></datalist>
@@ -353,9 +367,9 @@ function calcOut(q){
   const n=q.items.filter(x=>x!=null).length,o=c.out(q.items),al=c.alert?.(q.items),inf=c.info?.(q.items);
   return n+' risposte su '+c.lab.length+' · '+o.map(([k,v])=>(o.length>1?(/–|\(/.test(k)?'Totale ':esc(k.replace(/^(KOOS|HOOS|FABQ|PCS|DASS-21|TSK-13|SPADI|STarT Back) /,''))+' '):'punteggio ')+'<b>'+(v==null?'–':fmt(r1(v)))+'</b>'+(c.band&&v!=null?' ('+esc(c.band(v))+')':'')).join(' · ')+(inf?' · <b>'+esc(inf)+'</b>':'')+(al?'<br><b style="color:var(--c2)">'+esc(al)+'</b>':'');
 }
-const COLS=['patients','exercises','sessions'];
+const COLS=['patients','exercises','sessions','exmeta'];
 
-const S={patients:{},exercises:{},sessions:{},view:'pazienti',pid:null,q:'',arch:false,exQ:'',exSel:'',testSel:'',qSel:'',movSel:'',mode:'loading',slow:false};
+const S={patients:{},exercises:{},sessions:{},exmeta:{},view:'pazienti',pid:null,q:'',arch:false,exQ:'',exSel:'',testSel:'',qSel:'',movSel:'',mode:'loading',slow:false};
 let F=null,root=null;
 const app=$('#app'),sheet=$('#sheet'),shc=$('#shc');
 
@@ -560,8 +574,8 @@ function vExercises(){
   const q=norm(S.exQ),list=allEx().filter(e=>(!q||norm(e.name+' '+e.area).includes(q))&&(!S.exA||e.area===S.exA));
   const areas=[...new Set([...AREAS,...list.map(e=>e.area||'Altro')])];
   return `<div class="tags" style="margin-bottom:12px"><button class="tag" data-act="exa" data-v="" aria-pressed="${!S.exA}">Tutti</button>${AREAS.map(a=>`<button class="tag" data-act="exa" data-v="${esc(a)}" aria-pressed="${S.exA===a}">${esc(a)}</button>`).join('')}</div><div class="bar"><input class="grow" id="exq" type="search" placeholder="Cerca esercizio" value="${esc(S.exQ)}" aria-label="Cerca esercizio"><span class="mut small">${allEx().length} esercizi, di cui ${Object.keys(S.exercises).length} tuoi</span></div>
-  <form class="panel" id="exAdd" style="margin-bottom:20px"><h3>Aggiungi un esercizio tuo</h3><div class="two"><label>Nome<input id="exn" required placeholder="Es. Squat su panca"></label><label>Distretto<select id="exa"><option value="">Scegli…</option>${AREAS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label></div><div><button class="btn pri" type="submit">Aggiungi all'archivio</button></div></form>
-  ${areas.map(a=>{const l=list.filter(e=>(e.area||'Altro')===a);return l.length?`<section class="area"><h3>${esc(a)}</h3><div class="exl">${l.map(e=>`<div class="exi"><span>${esc(e.name)}</span>${e.base?'<span class="mut small">base</span>':`<button class="x" data-act="delE" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`}</div>`).join('')}</div></section>`:''}).join('')||'<p class="mut">Nessun esercizio trovato.</p>'}`;
+  <form class="panel" id="exAdd" style="margin-bottom:20px"><h3>Aggiungi un esercizio tuo</h3><p class="small mut">Tocca un esercizio dell'elenco per aggiungere foto, video e indicazioni.</p><div class="two"><label>Nome<input id="exn" required placeholder="Es. Squat su panca"></label><label>Distretto<select id="exa"><option value="">Scegli…</option>${AREAS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label></div><div><button class="btn pri" type="submit">Aggiungi all'archivio</button></div></form>
+  ${areas.map(a=>{const l=list.filter(e=>(e.area||'Altro')===a);return l.length?`<section class="area"><h3>${esc(a)}</h3><div class="exl">${l.map(e=>`<div class="exi"><button type="button" class="exn" data-act="exOpen" data-n="${esc(e.name)}">${(()=>{const md=mediaOf(e.name),t=md.find(m=>m.thumb);return (t?`<img src="${t.thumb}" alt="">`:'')+`<span>${esc(e.name)}</span>`+(md.length?`<span class="mchip">${[md.filter(m=>m.type==='img').length,md.filter(m=>m.type==='vid').length].map((n,j)=>n?n+(j?(n>1?' video':' video'):(n>1?' foto':' foto')):'').filter(Boolean).join(' · ')}</span>`:exMeta(e.name)?.link?'<span class="mchip">link</span>':'')})()}</button>${e.base?'<span class="mut small">base</span>':`<button class="x" data-act="delE" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`}</div>`).join('')}</div></section>`:''}).join('')||'<p class="mut">Nessun esercizio trovato.</p>'}`;
 }
 
 function vBackup(){
@@ -570,6 +584,8 @@ function vBackup(){
   <p class="note">${S.mode==='db'?'I dati sono salvati nel tuo spazio privato di questa pagina: li vedi solo tu, da qualsiasi dispositivo con il tuo account.':'I dati sono salvati solo su questo dispositivo, non su internet. Se perdi o cambi telefono, o disinstalli l\'app, li perdi: esporta un backup ogni settimana e conservalo in un posto sicuro.'+(lastBk()?' Ultimo backup: '+esc(fd(lastBk()))+'.':' Non hai ancora fatto nessun backup.')} È comunque un prototipo: usa solo codici, non nomi, e non trattarlo come archivio sanitario definitivo.</p></section>
   <section class="sec"><h3>Esporta</h3><p class="small mut">Il file JSON contiene tutto e si può reimportare. Il CSV delle sedute si apre con Excel o Numbers.</p>
   <div class="acts"><button class="btn pri" data-act="expJ">Scarica backup completo (JSON)</button><button class="btn" data-act="expC">Scarica sedute (CSV)</button><button class="btn" data-act="copyJ">Copia backup negli appunti</button></div><div id="expOut"></div></section>
+  <section class="sec"><h3>Foto e video degli esercizi</h3><p class="small mut">${MEDIA.length?MEDIA.length+' file, '+fsize(MEDIA.reduce((a,m)=>a+(m.size||0),0))+'. ':'Nessun file. '}Non sono nel backup JSON perché lo renderebbero enorme: salvali a parte in un file ZIP, che puoi reimportare qui. Link e indicazioni degli esercizi sono invece già nel backup JSON.</p>
+   <div class="acts"><button class="btn" data-act="expZ" ${MEDIA.length?'':'disabled'}>Scarica foto e video (ZIP)</button></div><label style="margin-top:8px">Importa foto e video da ZIP<input type="file" id="impZ" accept=".zip,application/zip"></label></section>
   <section class="sec"><h3>Importa</h3><p class="small mut">Carica un backup JSON esportato da qui. Le voci con lo stesso identificativo vengono sovrascritte, le altre restano.</p><label>File di backup<input type="file" id="imp" accept=".json,application/json"></label></section>
   <section class="sec"><h3>Dati di esempio</h3><p class="small mut">Tre pazienti inventati con 8 sedute ciascuno, per provare grafici e storico.</p><div class="acts">${demo?'<button class="btn" data-act="undemo">Elimina i dati di esempio</button>':'<button class="btn" data-act="demo">Carica i dati di esempio</button>'}</div></section>`;
 }
@@ -608,6 +624,7 @@ function scale(k,label,lo,hi){
   <div class="nums" role="group" aria-label="${label}">${Array.from({length:11},(_,n)=>`<button type="button" data-act="sc" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join('')}</div>
   <div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`;
 }
+const exHint=(n,pv)=>[pv?`Ultima volta (${esc(fds(pv.s.date))}): <b>${esc(pv.r.map(exTxt).join(' + '))}</b>`:'',n&&hasMedia(n)?`<button type="button" class="lnk" data-act="mView" data-n="${esc(n)}" data-k="0">Mostra foto e video${mediaOf(n).length?' ('+mediaOf(n).length+')':''}</button>`:''].filter(Boolean).join(' · ');
 function exRows(){
   return F.ex.map((e,i)=>{const pv=e.name?prevEx(F.pid,e.name,F.id,F.date):null;
   return `<div class="row"><div class="rg"><label class="nm">Esercizio${pick('ex-'+i+'-name','data-row="ex" data-i="'+i+'" data-k="name"',exGroups(),e.name,'Scegli l\'esercizio…',e.custom)}</label>
@@ -616,7 +633,7 @@ function exRows(){
   <label>Kg<input id="ex-${i}-kg" inputmode="decimal" data-row="ex" data-i="${i}" data-k="kg" value="${esc(e.kg)}"></label>
   <button type="button" class="x" data-act="rmEx" data-i="${i}" aria-label="Togli esercizio">×</button></div>
   <input id="ex-${i}-note" data-row="ex" data-i="${i}" data-k="note" value="${esc(e.note)}" placeholder="Note: tempo, elastico, sensazioni…" aria-label="Note esercizio">
-  <p class="hint" id="ex-${i}-hint">${pv?`Ultima volta (${esc(fds(pv.s.date))}): <b>${esc(pv.r.map(exTxt).join(' + '))}</b>`:''}</p></div>`}).join('')||'<p class="mut small">Nessun esercizio.</p>';
+  <p class="hint" id="ex-${i}-hint">${exHint(e.name,pv)}</p></div>`}).join('')||'<p class="mut small">Nessun esercizio.</p>';
 }
 function movRows(){
   F.mov=F.mov||[];
@@ -698,7 +715,7 @@ function toast(m,undo){$('#tmsg').textContent=m;tU=undo||null;$('#tundo').hidden
 $('#tundo').addEventListener('click',()=>{const u=tU;tU=null;$('#toast').hidden=true;if(u)u()});
 
 /* ---------- esportazione ---------- */
-const backupObj=()=>({app:'diario-clinico',version:1,exported:new Date().toISOString(),patients:Object.values(S.patients),exercises:Object.values(S.exercises),sessions:Object.values(S.sessions)});
+const backupObj=()=>({app:'diario-clinico',version:1,exported:new Date().toISOString(),patients:Object.values(S.patients),exercises:Object.values(S.exercises),sessions:Object.values(S.sessions),exmeta:Object.values(S.exmeta)});
 function csv(){
   const q=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const h=['Data','Paziente','Dolore inizio','Dolore fine','Dolore 24h dopo precedente','Risposta precedente','Sonno','Fatica','Cambiamento','Sensazioni','Esercizi','Test','Analisi movimento','Questionari','Note'];
@@ -720,6 +737,104 @@ function showCopy(txt){
   $('#expTxt').value=txt;
 }
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);markBk();toast('Backup copiato negli appunti')}catch(e){showCopy(t)}}
+
+/* ---------- foto e video degli esercizi (IndexedDB) ---------- */
+let MEDIA=[],mdb=null;
+const exKey=n=>norm(n);
+const idbReq=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+function mOpen(){if(mdb)return Promise.resolve(mdb);return new Promise((ok,ko)=>{const r=indexedDB.open('diario-media',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta',{keyPath:'id'});d.createObjectStore('blob',{keyPath:'id'})};r.onsuccess=()=>{mdb=r.result;ok(mdb)};r.onerror=()=>ko(r.error)})}
+async function mLoad(){try{const d=await mOpen();MEDIA=await idbReq(d.transaction('meta').objectStore('meta').getAll());MEDIA.sort((a,b)=>a.created.localeCompare(b.created));render()}catch(e){MEDIA=[]}}
+async function mPut(meta,blob){const d=await mOpen();await new Promise((ok,ko)=>{const t=d.transaction(['meta','blob'],'readwrite');t.objectStore('meta').put(meta);t.objectStore('blob').put({id:meta.id,blob});t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});MEDIA=[...MEDIA.filter(m=>m.id!==meta.id),meta]}
+async function mGet(id){const d=await mOpen();return (await idbReq(d.transaction('blob').objectStore('blob').get(id)))?.blob}
+async function mDel(id){const d=await mOpen();await new Promise((ok,ko)=>{const t=d.transaction(['meta','blob'],'readwrite');t.objectStore('meta').delete(id);t.objectStore('blob').delete(id);t.oncomplete=ok;t.onerror=()=>ko(t.error)});MEDIA=MEDIA.filter(m=>m.id!==id)}
+const mediaOf=n=>MEDIA.filter(m=>m.ex===exKey(n));
+const exMeta=n=>S.exmeta['x:'+exKey(n)]||null;
+const hasMedia=n=>mediaOf(n).length||!!exMeta(n)?.link;
+const fsize=b=>b>=1048576?fmt(b/1048576)+' MB':Math.max(1,Math.round(b/1024))+' kB';
+function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
+function toJpeg(src,max,q){const w=src.naturalWidth||src.videoWidth||src.width,h=src.naturalHeight||src.videoHeight||src.height,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return {c,w:c.width,h:c.height,url:()=>c.toDataURL('image/jpeg',.7),blob:()=>new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}}
+async function addPhoto(name,file){
+  const u=URL.createObjectURL(file);
+  try{const img=await loadImg(u),big=toJpeg(img,1600,.82),blob=await big.blob();const th=toJpeg(img,240,.7).url();
+    await mPut({id:uid(),ex:exKey(name),type:'img',mime:'image/jpeg',size:blob.size,w:big.w,h:big.h,thumb:th,created:new Date().toISOString()},blob)}
+  catch(e){await mPut({id:uid(),ex:exKey(name),type:'img',mime:file.type||'image/jpeg',size:file.size,thumb:'',created:new Date().toISOString()},file)}
+  finally{URL.revokeObjectURL(u)}
+}
+function vidThumb(file){return new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(file);let done=false;const end=r=>{if(done)return;done=true;URL.revokeObjectURL(u);ok(r)};
+  v.muted=true;v.playsInline=true;v.preload='metadata';v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){end({})}};
+  v.onseeked=()=>{try{end({thumb:toJpeg(v,240,.7).url(),dur:v.duration})}catch(e){end({dur:v.duration})}};v.onerror=()=>end({});setTimeout(()=>end({}),6000);v.src=u})}
+async function addVideo(name,file){const t=await vidThumb(file);await mPut({id:uid(),ex:exKey(name),type:'vid',mime:file.type||'video/mp4',size:file.size,thumb:t.thumb||'',dur:t.dur||null,created:new Date().toISOString()},file)}
+const thumbHtml=(m,i,n)=>`<button type="button" class="th" data-act="mView" data-n="${esc(n)}" data-k="${i}" aria-label="${m.type==='vid'?'Video':'Foto'} ${i+1}">${m.thumb?`<img src="${m.thumb}" alt="">`:`<span>${m.type==='vid'?'Video':'Foto'}</span>`}${m.type==='vid'?'<i class="play" aria-hidden="true"></i>':''}</button>`;
+
+function exDetail(name){const e=allEx().find(x=>norm(x.name)===norm(name)),m=exMeta(name);F={kind:'exdet',name:e?.name||name,area:e?.area||'',link:m?.link||'',cues:m?.cues||''};drawExDet();openSheet()}
+function drawExDet(){
+  const md=mediaOf(F.name);
+  shc.innerHTML=`<h2>${esc(F.name)}</h2>${F.area?`<p class="mut" style="margin-top:-12px">${esc(F.area)}</p>`:''}
+  <form id="xf" style="display:grid;gap:16px">
+  <fieldset><legend>Foto e video</legend>
+   ${md.length?`<div class="ths">${md.map((m,i)=>`<div class="thw">${thumbHtml(m,i,F.name)}<span class="mut small">${m.type==='vid'?'Video':'Foto'} · ${fsize(m.size)}</span><button type="button" class="lnk small" data-act="mDel" data-id="${esc(m.id)}">Elimina</button></div>`).join('')}</div>`:'<p class="mut small">Nessuna foto o video per questo esercizio.</p>'}
+   <div class="acts"><label class="btn file">Aggiungi foto<input type="file" id="m-img" accept="image/*" multiple hidden></label><label class="btn file">Aggiungi video<input type="file" id="m-vid" accept="video/*" hidden></label></div>
+   <p class="small mut" id="m-busy">Foto ridotte a 1600 px per occupare poco spazio. I video restano come sono: meglio clip brevi (10–30 s) registrate in 720p o 1080p, non in 4K. Se riprendi un paziente serve il suo consenso: meglio filmare te stesso o inquadrare solo il distretto.</p></fieldset>
+  <label>Link a un video (YouTube, Vimeo, Drive…)<input id="x-link" data-f="link" inputmode="url" value="${esc(F.link)}" placeholder="https://"></label>
+  ${/^https?:\/\//i.test(F.link)?`<a class="lnk" href="${esc(F.link)}" target="_blank" rel="noopener">Apri il video collegato ↗</a>`:''}
+  <label>Indicazioni per l'esecuzione<textarea id="x-cues" data-f="cues" placeholder="Posizione di partenza, cue verbali, errori da evitare, progressioni…">${esc(F.cues)}</textarea></label>
+  <div class="foot"><button type="button" class="btn" data-act="close">Chiudi</button><button type="submit" class="btn pri">Salva</button></div></form>`;
+}
+/* visualizzatore a tutto schermo */
+let VW=null;
+async function openViewer(name,k){
+  const md=mediaOf(name),lk=exMeta(name)?.link;
+  if(!md.length){if(lk)window.open(lk,'_blank','noopener');return}
+  VW={name,k:Math.max(0,Math.min(k||0,md.length-1)),url:null};$('#viewer').hidden=false;await drawViewer();
+}
+async function drawViewer(){
+  const md=mediaOf(VW.name),m=md[VW.k],v=$('#viewer');if(!m){closeViewer();return}
+  if(VW.url)URL.revokeObjectURL(VW.url);VW.url=null;
+  const cues=exMeta(VW.name)?.cues,lk=exMeta(VW.name)?.link;
+  v.innerHTML=`<div class="vtop"><b>${esc(allEx().find(x=>exKey(x.name)===exKey(VW.name))?.name||VW.name)}</b><span>${VW.k+1} di ${md.length}</span><button type="button" data-act="vClose" aria-label="Chiudi">×</button></div><div class="vbody"><p class="mut">Caricamento…</p></div>
+  <div class="vbot">${md.length>1?`<button type="button" class="btn" data-act="vNav" data-v="-1">‹ Precedente</button>`:''}${lk?`<a class="btn" href="${esc(lk)}" target="_blank" rel="noopener">Video collegato ↗</a>`:''}${md.length>1?`<button type="button" class="btn" data-act="vNav" data-v="1">Successivo ›</button>`:''}</div>${cues?`<p class="vcues">${esc(cues)}</p>`:''}`;
+  const b=await mGet(m.id);if(!b){v.querySelector('.vbody').innerHTML='<p>File non trovato su questo dispositivo.</p>';return}
+  VW.url=URL.createObjectURL(b);
+  v.querySelector('.vbody').innerHTML=m.type==='vid'?`<video src="${VW.url}" controls playsinline autoplay muted loop></video>`:`<img src="${VW.url}" alt="">`;
+}
+function closeViewer(){const v=$('#viewer');if(VW?.url)URL.revokeObjectURL(VW.url);VW=null;v.hidden=true;v.innerHTML=''}
+
+/* backup di foto e video in un file ZIP (senza compressione) */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const extOf=m=>({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'})[m]||'bin';
+async function zipMedia(){
+  if(!MEDIA.length){toast('Non ci sono foto o video da esportare');return}
+  toast('Preparo il file, può volerci un po\'…');
+  const parts=[],cen=[],enc=new TextEncoder();let off=0;
+  const now=new Date(),dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)),dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate());
+  const add=(name,u,blob)=>{const nb=enc.encode(name),crc=crc32(u),h=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt,2],[12,dd,2],[14,crc,4],[18,u.length,4],[22,u.length,4],[26,nb.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    parts.push(h.buffer,nb,blob||u);
+    const c=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt,2],[14,dd,2],[16,crc,4],[20,u.length,4],[24,u.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,s])=>s===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
+    cen.push(c.buffer,nb);off+=30+nb.length+u.length};
+  const list=[];
+  for(const m of MEDIA){const b=await mGet(m.id);if(!b)continue;const fn='media/'+m.id+'.'+extOf(m.mime);add(fn,new Uint8Array(await b.arrayBuffer()),b);list.push({...m,file:fn})}
+  add('manifest.json',enc.encode(JSON.stringify({app:'diario-clinico-media',version:1,exported:new Date().toISOString(),media:list,exmeta:Object.values(S.exmeta)})));
+  const cs=cen.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,list.length+1,2],[10,list.length+1,2],[12,cs,4],[16,off,4],[20,0,2]].forEach(([o,v,s])=>s===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  await saveBlob(new Blob([...parts,...cen,e.buffer],{type:'application/zip'}),'diario-clinico-foto-video-'+today()+'.zip',false);
+}
+async function unzipMedia(file){
+  try{const tail=new DataView(await file.slice(Math.max(0,file.size-22)).arrayBuffer());if(tail.getUint32(0,true)!==0x06054b50)throw 0;
+    const n=tail.getUint16(10,true),cs=tail.getUint32(12,true),co=tail.getUint32(16,true),cd=new DataView(await file.slice(co,co+cs).arrayBuffer()),dec=new TextDecoder(),ent={};
+    for(let p=0,i=0;i<n;i++){const sz=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true),nm=dec.decode(new Uint8Array(cd.buffer,p+46,nl));ent[nm]={sz,lo};p+=46+nl+xl+cl}
+    const data=async nm=>{const e=ent[nm];if(!e)return null;const h=new DataView(await file.slice(e.lo,e.lo+30).arrayBuffer()),st=e.lo+30+h.getUint16(26,true)+h.getUint16(28,true);return file.slice(st,st+e.sz)};
+    const man=JSON.parse(await (await data('manifest.json')).text());if(man.app!=='diario-clinico-media')throw 0;
+    let k=0;for(const m of man.media||[]){const b=await data(m.file);if(!b)continue;const {file:_,...meta}=m;await mPut(meta,new Blob([b],{type:m.mime}));k++}
+    for(const x of man.exmeta||[])if(x&&typeof x.id==='string')await put('exmeta',x);
+    render();toast('Importati '+k+' tra foto e video');
+  }catch(e){toast('File ZIP non valido')}
+}
+async function saveBlob(blob,name,share){
+  if(share){try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(e){if(e?.name==='AbortError')return false}toast('Condivisione non disponibile qui: scarico il file')}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast('File scaricato');return true;
+}
 
 /* ---------- report PDF (generato sul dispositivo, senza librerie) ---------- */
 const HW=['278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584',
@@ -949,6 +1064,12 @@ document.addEventListener('click',async e=>{
   case 'copyPrev':{const prev=sessOf(F.pid).filter(s=>s.id!==F.id&&s.date<=F.date).pop();if(prev){F.ex=[...F.ex.filter(x=>x.name.trim()),...clone(prev.ex||[])];redrawRows('ex')}break}
   case 'addT':F.tests.push({name:'',kind:'q',unit:'',sx:'',dx:'',esito:'',note:''});redrawRows('t');$('#t-'+(F.tests.length-1)+'-name').focus();break;
   case 'rmT':F.tests.splice(i,1);redrawRows('t');break;
+  case 'exOpen':exDetail(b.dataset.n);break;
+  case 'mView':openViewer(b.dataset.n,+b.dataset.k||0);break;
+  case 'vClose':closeViewer();break;
+  case 'vNav':{const n=mediaOf(VW.name).length;VW.k=(VW.k+(+b.dataset.v)+n)%n;drawViewer();break}
+  case 'mDel':{if(!confirm('Eliminare questo file dalla libreria?'))break;await mDel(id);drawExDet();render();toast('File eliminato');break}
+  case 'expZ':zipMedia();break;
   case 'report':if(p)reportForm(p);break;
   case 'pdfSh':await sendPdf(true);break;
   case 'pdfDl':await sendPdf(false);break;
@@ -976,6 +1097,7 @@ app.addEventListener('change',async e=>{
   else if(t.id==='testSel'){S.testSel=t.value;render()}
   else if(t.id==='qSel'){S.qSel=t.value;render()}
   else if(t.id==='movSel'){S.movSel=t.value;render()}
+  else if(t.id==='impZ'&&t.files[0]){await unzipMedia(t.files[0]);t.value=''}
   else if(t.id==='imp'&&t.files[0]){
     try{const d=JSON.parse(await t.files[0].text());let n=0;
       for(const c of COLS)for(const o of (Array.isArray(d[c])?d[c]:[]))if(o&&typeof o==='object'&&typeof o.id==='string'){await put(c,o);n++}
@@ -1001,8 +1123,14 @@ shc.addEventListener('input',e=>{
   else if(t.dataset.row){const r=F[t.dataset.row][+t.dataset.i];r[t.dataset.k]=t.value;
     if(t.dataset.row==='tests'&&(t.dataset.k==='sx'||t.dataset.k==='dx')){const l=lsi(r,S.patients[F.pid]?.side),h=$('#t-'+t.dataset.i+'-lsi');if(h)h.innerHTML=l!=null?'Indice di simmetria: <b>'+fmt(l)+'%</b>':''}}
 });
-shc.addEventListener('change',e=>{
+shc.addEventListener('change',async e=>{
   const t=e.target;if(!F)return;setTimeout(saveDraft,0);
+  if((t.id==='m-img'||t.id==='m-vid')&&t.files.length){const fs=[...t.files],nm=F.name;
+    if(t.id==='m-vid'&&fs[0].size>150*1048576&&!confirm('Il video pesa '+fsize(fs[0].size)+': occuperà molto spazio sul telefono e renderà pesante il backup. Vuoi salvarlo lo stesso?')){t.value='';return}
+    const bz=$('#m-busy');if(bz)bz.textContent='Salvataggio in corso…';
+    try{for(const f of fs){if(t.id==='m-img')await addPhoto(nm,f);else await addVideo(nm,f)}toast(fs.length>1?fs.length+' foto aggiunte':t.id==='m-img'?'Foto aggiunta':'Video aggiunto')}
+    catch(err){toast(err?.name==='QuotaExceededError'?'Spazio esaurito sul dispositivo':'Non sono riuscito a salvare il file')}
+    if(F&&F.kind==='exdet')drawExDet();render();return}
   if(t.dataset.pick&&t.value==='__altro'){
     if(t.dataset.f){F[t.dataset.f]='';F['_c_'+t.dataset.f]=true;drawPatientForm()}
     else{const r=F[t.dataset.row][+t.dataset.i];r[t.dataset.k]='';r.custom=true;redrawRows(ROWKEY[t.dataset.row])}
@@ -1012,7 +1140,7 @@ shc.addEventListener('change',e=>{
     if(!multi(q.name)){const v=c.out(q.items)[0][1];q.score=v==null?'':String(r1(v));const sc=$('#q-'+i+'-score');if(sc)sc.value=q.score}
     $('#q-'+i+'-calc').innerHTML=calcOut(q);return}
   if(!t.dataset.row)return;const i=+t.dataset.i;
-  if(t.dataset.row==='ex'&&t.dataset.k==='name'){const pv=t.value?prevEx(F.pid,t.value,F.id,F.date):null;$('#ex-'+i+'-hint').innerHTML=pv?`Ultima volta (${esc(fds(pv.s.date))}): <b>${esc(pv.r.map(exTxt).join(' + '))}</b>`:''}
+  if(t.dataset.row==='ex'&&t.dataset.k==='name'){const pv=t.value?prevEx(F.pid,t.value,F.id,F.date):null;$('#ex-'+i+'-hint').innerHTML=exHint(t.value,pv)}
   if(t.dataset.row==='tests'){const r=F.tests[i];
     if(t.dataset.k==='name'){const k=TESTS.find(x=>norm(x.name)===norm(t.value));if(k){r.kind=k.kind;if(!r.unit)r.unit=k.unit;redrawRows('t')}}
     if(t.dataset.k==='kind')redrawRows('t');}
@@ -1023,6 +1151,9 @@ shc.addEventListener('change',e=>{
 shc.addEventListener('submit',async e=>{
   e.preventDefault();if(!F)return;
   const now=new Date().toISOString();
+  if(F.kind==='exdet'){const link=F.link.trim();if(link&&!/^https?:\/\//i.test(link)){toast('Il link deve iniziare con https://');return}
+    const id='x:'+exKey(F.name),rec={id,ex:exKey(F.name),name:F.name,link,cues:F.cues.trim(),updatedAt:now};closeSheet();
+    if(!link&&!rec.cues){if(S.exmeta[id])await del('exmeta',id)}else await put('exmeta',rec);toast('Esercizio aggiornato');return}
   if(F.kind==='patient'){
     const code=F.code.trim();if(!code)return;
     if(Object.values(S.patients).some(p=>p.id!==F.id&&norm(p.code)===norm(code))){toast('Esiste già un paziente con questo codice');return}
@@ -1042,7 +1173,7 @@ shc.addEventListener('submit',async e=>{
   }
 });
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(VW)closeViewer();else if(!sheet.hidden)closeSheet()});
 
 $('#today').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
 $('#dl-areas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');
@@ -1055,10 +1186,11 @@ function start(d){
   if(d.view)S.view=d.view;if(d.pid)S.pid=d.pid;
   const h=location.hash.slice(1);if(!d.view&&['pazienti','esercizi','backup'].includes(h))S.view=h;
   render();
-  init().then(()=>{if(d.draft&&!F){F=d.draft;if(F.kind==='patient')drawPatientForm();else if(F.kind==='report')drawReportForm();else drawSessionForm();openSheet()}});
+  init().then(()=>{if(d.draft&&!F){F=d.draft;if(F.kind==='patient')drawPatientForm();else if(F.kind==='report')drawReportForm();else if(F.kind==='exdet')drawExDet();else drawSessionForm();openSheet()}});
 }
 let saved={};try{saved=JSON.parse(localStorage.getItem(DK)||'{}')}catch(e){}
 start(saved);
+if(self.indexedDB)mLoad();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
