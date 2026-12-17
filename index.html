@@ -15,23 +15,23 @@
 <meta name="claude:search" content="Diario clinico per fisioterapista: un'app personale in cui si creano profili paziente con codice, si registrano le sedute con esercizi, serie, ripetizioni e carichi, test di forza e qualitativi, punteggi dei questionari clinici e psicologici con calcolo dalle risposte, dolore, sonno, fatica e sensazioni riferite. Mostra grafici dell'andamento per paziente, archivio esercizi ed esportazione dei dati. Simile a un registro di allenamento o a una cartella di monitoraggio riabilitativo.">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#10201f,#e4eeed);--mut:light-dark(#566867,#9db1af);
+--bg:light-dark(#eef3f3,#0b1214);--card:light-dark(#ffffff,#152226);--shc:light-dark(rgba(16,32,31,.07),rgba(0,0,0,0));--sh:0 1px 2px var(--shc);--sh2:0 6px 22px var(--shc);--ink:light-dark(#10201f,#e4eeed);--mut:light-dark(#566867,#9db1af);
 --line:light-dark(#d9e3e2,#26373a);--soft:light-dark(#f0f6f5,#142125);--band:light-dark(#0b5d63,#0a393d);
 --pri:light-dark(#0b5d63,#5cc6c9);--acc:light-dark(#c4401c,#ff8a63);--accInk:light-dark(#ffffff,#1d0b04);
 --c1:light-dark(#0b5d63,#5cc6c9);--c2:light-dark(#c4401c,#ff8a63);--c3:light-dark(#9a6b00,#f2b632)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{line-height:1.1;margin:0}
 h2{font-size:clamp(28px,4vw,40px);font-weight:800}
 h3{font-size:18px;font-weight:800}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
 textarea{min-height:80px;resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{border-color:var(--pri)}
 .pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .pri:hover{border-color:var(--acc);filter:brightness(1.05)}
@@ -45,15 +45,15 @@ header h1{font-size:clamp(26px,4vw,34px);font-weight:800}
 #st{font-size:14px;opacity:.85}
 nav{display:flex;gap:4px;max-width:1160px;margin:10px auto 0;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:10px 14px;min-height:44px;font-weight:600;border-radius:10px 10px 0 0;opacity:.8;flex:none}
-nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
+nav a[aria-current]{background:var(--card);color:var(--ink);opacity:1}
 main{max-width:1160px;margin:0 auto;padding:20px max(16px,4vw,env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(16px,4vw,env(safe-area-inset-left))}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .bar .grow{flex:1 1 220px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--bg);min-height:42px;padding:0 14px;font-weight:600;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--pri);color:var(--bg)}
+.seg button{border:0;background:var(--card);min-height:42px;padding:0 14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--card)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
-.card{display:block;text-align:start;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px;cursor:pointer}
+.card{display:block;text-align:start;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;cursor:pointer}
 .card:hover{border-color:var(--pri)}
 .code{font-size:24px;font-weight:800}
 .spark{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:12px}
@@ -64,7 +64,7 @@ main{max-width:1160px;margin:0 auto;padding:20px max(16px,4vw,env(safe-area-inse
 .phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin:6px 0 18px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
-.kpi{background:var(--bg);padding:14px 16px}
+.kpi{background:var(--card);padding:14px 16px}
 .kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
 .kpi .up{color:var(--c1)}.kpi .down{color:var(--c2)}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:22px}
@@ -72,7 +72,7 @@ main{max-width:1160px;margin:0 auto;padding:20px max(16px,4vw,env(safe-area-inse
 .panel .bar{margin:0}
 .ch{width:100%;min-height:180px}
 .ch svg{display:block;width:100%}
-.ch text{font:13px Figtree,system-ui,sans-serif;fill:var(--mut)}
+.ch text{font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;fill:var(--mut)}
 .hist{display:grid;gap:10px}
 .sess{border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .sess summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;list-style:none;min-height:32px}
@@ -85,15 +85,15 @@ th{font-weight:600;color:var(--mut)}
 .scroll{overflow-x:auto}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px}
-button.tag{min-height:40px;padding:0 14px;background:var(--bg);cursor:pointer;font-weight:600}
-button.tag[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--bg)}
+button.tag{min-height:40px;padding:0 14px;background:var(--card);cursor:pointer;font-weight:600}
+button.tag[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--card)}
 .area{margin-bottom:18px}
 .area h3{margin-bottom:8px}
 .exl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}
 .exi{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;min-height:46px}
 #sheet{position:fixed;inset:0;background:rgba(5,15,16,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));z-index:10}
 #sheet[hidden]{display:none}
-.sh{background:var(--bg);border-radius:18px;width:min(760px,100%);padding:20px clamp(16px,3vw,28px) 24px;display:grid;gap:18px}
+.sh{background:var(--card);border-radius:18px;width:min(760px,100%);padding:20px clamp(16px,3vw,28px) 24px;display:grid;gap:18px}
 .sh h2{font-size:28px}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;display:grid;gap:14px}
 legend{font-weight:800;padding:0 6px;font-size:17px}
@@ -111,7 +111,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .rt{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.4fr) 44px;gap:8px;align-items:end}
 .rq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rg label,.rt label,.rq label{font-size:13px;font-weight:600;color:var(--mut)}
-.x{min-height:44px;width:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
+.x{min-height:44px;width:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:20px;line-height:1}
 .hint{font-size:14px;color:var(--mut)}
 .hint b{color:var(--ink)}
 .calc summary{cursor:pointer;font-weight:600;color:var(--pri);min-height:36px;padding-top:6px}
@@ -120,20 +120,64 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .items.full{grid-template-columns:minmax(0,1fr);gap:12px}
 .items.full label{font-size:16px;color:var(--ink);font-weight:400}
 @media(max-width:560px){.rg{grid-template-columns:repeat(3,minmax(0,1fr))}.rg .nm{grid-column:1/-1}.rg .x{grid-column:3;justify-self:end}.rt{grid-template-columns:minmax(0,1fr) 44px}.rt .kd{grid-column:1}}
-.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0 4px;border-top:1px solid var(--line)}
-#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 24px)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;position:sticky;bottom:-24px;background:var(--card);padding:12px 0 4px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 24px)}
 #toast[hidden]{display:none}
 #toast button{background:none;border:0;color:inherit;font-weight:800;min-height:40px;padding:0 10px;cursor:pointer;text-decoration:underline}
 .sec{display:grid;gap:12px;margin-bottom:26px;max-width:760px}
 .sec .acts{margin-top:2px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.card,.btn{transition:border-color .15s}}
+
+/* aspetto v2 */
+.card,.panel,.sess,.kpis,.empty,.sec,form.panel{background:var(--card);border-color:transparent;box-shadow:var(--sh),var(--sh2)}
+.sec{padding:16px 18px;border-radius:16px}
+.empty{background:var(--card)}
+.card{display:grid;gap:4px;border-radius:18px;padding:16px 16px 14px}
+.chead{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg)}
+.chip.good{color:var(--c1)}.chip.bad{color:var(--c2)}
+.code{font-size:21px;line-height:1.15}
+.phead h2{display:flex;align-items:center;gap:12px}
+.panel h3{font-size:17px}
+.sess{border-radius:16px}
+fieldset{background:var(--card);border-color:transparent;box-shadow:var(--sh),var(--sh2)}
+.sh{background:var(--bg)}
+.row{background:var(--bg);border-color:transparent}
+.nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.nums button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:16px;cursor:pointer}
+.nums button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--card)}
+.scale .top span{font-weight:600;font-size:15px}
+select{appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23566867' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px}
+#today{font-size:14px;opacity:.85;text-transform:capitalize}
+.hrow .st{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.tabbar{display:none}
+.fab{display:none}
+@media(max-width:760px){
+ header nav{display:none}
+ header{padding-bottom:16px}
+ .hrow .st{align-items:flex-start}
+ .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);box-shadow:0 -1px 0 var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar a{display:grid;justify-items:center;gap:2px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;min-height:48px;padding-top:4px}
+ .tabbar a svg{width:24px;height:24px}
+ .tabbar a[aria-current]{color:var(--pri)}
+ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9;width:60px;height:60px;border-radius:20px;border:0;background:var(--acc);color:var(--accInk);font-size:32px;line-height:1;box-shadow:0 8px 24px rgba(196,64,28,.35);cursor:pointer}
+ .fab.on{display:grid;place-items:center}
+ .bar .btn.pri,.phead .btn.pri{display:none}
+ #sheet{padding:max(24px,env(safe-area-inset-top)) 0 0;align-items:flex-start}
+ .sh{margin-top:auto;border-radius:22px 22px 0 0;min-height:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .foot{bottom:calc(-24px - env(safe-area-inset-bottom))}
+ .nums{gap:3px}.nums button{font-size:15px;border-radius:8px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-  <div class="hrow"><h1>Diario clinico</h1><span id="st">Caricamento…</span></div>
+  <div class="hrow"><h1>Diario clinico</h1><div class="st"><span id="today"></span><span id="st">Caricamento…</span></div></div>
   <nav aria-label="Sezioni">
     <a href="#pazienti" data-v="pazienti">Pazienti</a>
     <a href="#esercizi" data-v="esercizi">Esercizi</a>
@@ -141,6 +185,12 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
   </nav>
 </header>
 <main id="app"><p class="mut">Caricamento…</p></main>
+<button id="fab" class="fab" type="button" data-act="fab" aria-label="Nuovo">+</button>
+<nav class="tabbar" aria-label="Sezioni">
+  <a href="#pazienti" data-v="pazienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Pazienti</a>
+  <a href="#esercizi" data-v="esercizi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Esercizi</a>
+  <a href="#backup" data-v="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Backup</a>
+</nav>
 <div id="sheet" hidden role="dialog" aria-modal="true"><div class="sh" id="shc"></div></div>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo" type="button">Annulla</button></div>
 <datalist id="dl-areas"></datalist>
@@ -165,17 +215,28 @@ const fmt=n=>n==null?'–':String(Math.round(n*10)/10).replace('.',',');
 const norm=s=>String(s||'').trim().toLowerCase();
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const AREAS=['Ginocchio','Anca','Caviglia e piede','Spalla','Gomito, polso e mano','Rachide lombare','Rachide cervicale e dorsale','Core','Generale'];
+const AREAS=['Ginocchio','Anca','Caviglia e piede','Spalla','Gomito, polso e mano','Rachide lombare','Rachide cervicale e dorsale','Core','Sport e pliometria','Generale'];
+const PROBLEMS={
+ 'Ginocchio':['Ricostruzione LCA','Lesione LCA, trattamento conservativo','Lesione meniscale / meniscectomia','Sutura meniscale','Dolore femoro-rotuleo','Tendinopatia rotulea','Artrosi di ginocchio','Protesi di ginocchio','Lesione del legamento collaterale mediale','Instabilità o lussazione di rotula','Sindrome della bandelletta ileotibiale','Osgood-Schlatter'],
+ 'Anca':['Artrosi d\'anca','Protesi d\'anca','Dolore laterale d\'anca (GTPS)','Tendinopatia dei glutei','Conflitto femoro-acetabolare (FAI)','Dolore inguinale / pubalgia','Lesione ischiocrurali','Tendinopatia prossimale ischiocrurali','Lesione adduttori'],
+ 'Caviglia e piede':['Distorsione di caviglia','Instabilità cronica di caviglia','Tendinopatia achillea','Rottura del tendine d\'Achille','Fascite plantare','Frattura di caviglia','Alluce valgo / post chirurgia','Metatarsalgia','Lesione del polpaccio'],
+ 'Spalla':['Tendinopatia cuffia dei rotatori','Lesione o riparazione cuffia dei rotatori','Spalla congelata (capsulite adesiva)','Instabilità o lussazione di spalla','Stabilizzazione chirurgica di spalla','Artrosi gleno-omerale','Protesi di spalla','Frattura dell\'omero prossimale','Lesione SLAP','Patologia acromion-claveare','Discinesia scapolare'],
+ 'Gomito, polso e mano':['Epicondilalgia laterale','Epitrocleite','Frattura del radio distale','Sindrome del tunnel carpale','Tenosinovite di De Quervain','Dito a scatto','Rizoartrosi','Distorsione di polso','Frattura di dita o metacarpi','Rigidità di gomito'],
+ 'Rachide lombare':['Lombalgia acuta aspecifica','Lombalgia cronica aspecifica','Lombosciatalgia / radicolopatia lombare','Ernia discale lombare','Stenosi lombare','Spondilolistesi','Post chirurgia lombare','Dolore sacroiliaco'],
+ 'Rachide cervicale e dorsale':['Cervicalgia aspecifica','Colpo di frusta (WAD)','Radicolopatia cervicale','Cefalea cervicogenica','Dorsalgia','Disordine temporo-mandibolare'],
+ 'Core':['Diastasi addominale','Rieducazione post parto'],
+ 'Sport e pliometria':['Ritorno allo sport','Prevenzione infortuni'],
+ 'Generale':['Fibromialgia','Dolore cronico diffuso','Decondizionamento','Osteoporosi','Post operatorio','Prevenzione infortuni']};
+const GOALS=['Ridurre il dolore','Camminare senza dolore','Salire e scendere le scale','Autonomia nelle attività quotidiane','Ritorno al lavoro','Ritorno alla corsa','Ritorno allo sport','Migliorare la forza','Migliorare la mobilità','Migliorare l\'equilibrio','Dormire senza dolore','Prevenire le recidive'];
+const AREA_COL={'Ginocchio':'#0b5d63','Anca':'#2f6fb0','Caviglia e piede':'#7a5bb5','Spalla':'#c4401c','Gomito, polso e mano':'#b5651d','Rachide lombare':'#2e7d4f','Rachide cervicale e dorsale':'#9a3f74','Core':'#55606e','Sport e pliometria':'#c0392b','Generale':'#4b5d63'};
+const ROWKEY={ex:'ex',tests:'t',qs:'q'};
+function pick(id,attrs,groups,value,ph,custom){
+  const all=groups.flatMap(g=>g[1]),other=custom||(value&&!all.includes(value));
+  if(other)return `<input id="${id}" ${attrs} value="${esc(value)}" placeholder="Scrivi…"><button type="button" class="lnk small" data-act="unc" data-pid="${id}" style="justify-self:start">Scegli dall'elenco</button>`;
+  return `<select id="${id}" ${attrs} data-pick="1"><option value="">${esc(ph)}</option>${groups.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(n=>`<option value="${esc(n)}" ${n===value?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}<option value="__altro">Altro (scrivi tu)…</option></select>`;
+}
 const LIB=[
-['Leg press','Ginocchio'],['Squat','Ginocchio'],['Squat bulgaro','Ginocchio'],['Affondi','Ginocchio'],['Step up','Ginocchio'],['Leg extension','Ginocchio'],['Leg curl','Ginocchio'],['Wall sit (isometria)','Ginocchio'],['Spanish squat','Ginocchio'],['Nordic hamstring','Ginocchio'],
-['Ponte glutei','Anca'],['Ponte glutei monopodalico','Anca'],['Hip thrust','Anca'],['Stacco rumeno','Anca'],['Abduzione anca su fianco','Anca'],['Clamshell con elastico','Anca'],['Monster walk','Anca'],['Copenhagen plank','Anca'],
-['Calf raise in piedi','Caviglia e piede'],['Calf raise seduto (soleo)','Caviglia e piede'],['Calf raise monopodalico','Caviglia e piede'],['Equilibrio monopodalico','Caviglia e piede'],['Short foot','Caviglia e piede'],['Salti sul posto (pogo)','Caviglia e piede'],
-['Extrarotazione con elastico','Spalla'],['Intrarotazione con elastico','Spalla'],['Alzate laterali','Spalla'],['Shoulder press con manubri','Spalla'],['Rematore con manubrio','Spalla'],['Pulley / lat machine','Spalla'],['Push up (anche facilitato)','Spalla'],['Y-T-W prono','Spalla'],['Scapular wall slide','Spalla'],
-['Flesso-estensione polso con manubrio','Gomito, polso e mano'],['Eccentrico estensori polso','Gomito, polso e mano'],['Prono-supinazione con martello','Gomito, polso e mano'],['Presa con pallina / theraputty','Gomito, polso e mano'],
-['Dead bug','Core'],['Bird dog','Core'],['Plank prono','Core'],['Side plank','Core'],['Pallof press','Core'],
-['Cat-camel','Rachide lombare'],['Estensioni lombari prono','Rachide lombare'],['Stacco da terra con kettlebell','Rachide lombare'],['Good morning','Rachide lombare'],
-['Retrazione cervicale (chin tuck)','Rachide cervicale e dorsale'],['Flessori profondi del collo','Rachide cervicale e dorsale'],['Estensione toracica su rullo','Rachide cervicale e dorsale'],['Rotazioni toraciche in quadrupedia','Rachide cervicale e dorsale'],
-['Cyclette','Generale'],['Camminata','Generale'],['Corsa','Generale'],['Tapis roulant','Generale']
+['Leg press','Ginocchio'],['Leg press monopodalica','Ginocchio'],['Squat','Ginocchio'],['Squat a corpo libero','Ginocchio'],['Box squat','Ginocchio'],['Goblet squat','Ginocchio'],['Front squat','Ginocchio'],['Mini squat','Ginocchio'],['Squat bulgaro','Ginocchio'],['Split squat','Ginocchio'],['Affondi','Ginocchio'],['Affondi indietro','Ginocchio'],['Affondi laterali','Ginocchio'],['Step up','Ginocchio'],['Step down laterale','Ginocchio'],['Step down frontale','Ginocchio'],['Leg extension','Ginocchio'],['Leg extension monopodalica','Ginocchio'],['Leg curl seduto','Ginocchio'],['Leg curl sdraiato','Ginocchio'],['Wall sit (isometria)','Ginocchio'],['Spanish squat','Ginocchio'],['Isometria quadricipite (quad set)','Ginocchio'],['Sollevamento arto esteso (SLR)','Ginocchio'],['Scivolamento del tallone (heel slide)','Ginocchio'],['Sit to stand','Ginocchio'],['Terminal knee extension con elastico','Ginocchio'],['Nordic hamstring','Ginocchio'],['Leg curl su fitball','Ginocchio'],['Reverse Nordic','Ginocchio'],['Sissy squat assistito','Ginocchio'],['Pistol squat assistito','Ginocchio'],['Ponte glutei','Anca'],['Ponte glutei monopodalico','Anca'],['Hip thrust','Anca'],['Hip thrust monopodalico','Anca'],['Stacco rumeno','Anca'],['Stacco rumeno monopodalico','Anca'],['Abduzione anca su fianco','Anca'],['Abduzione anca in piedi con elastico','Anca'],['Clamshell con elastico','Anca'],['Monster walk','Anca'],['Side walk con elastico','Anca'],['Copenhagen plank','Anca'],['Adduzione con palla tra le ginocchia','Anca'],["Estensione d'anca in quadrupedia",'Anca'],['Fire hydrant','Anca'],['Hip airplane','Anca'],['Kettlebell swing','Anca'],['Cable pull through','Anca'],["Rotazioni d'anca 90/90",'Anca'],["Stretching flessori d'anca",'Anca'],['Stretching piriforme','Anca'],['Calf raise in piedi','Caviglia e piede'],['Calf raise seduto (soleo)','Caviglia e piede'],['Calf raise monopodalico','Caviglia e piede'],['Calf raise su gradino','Caviglia e piede'],['Calf raise eccentrico (Alfredson)','Caviglia e piede'],['Dorsiflessione con elastico','Caviglia e piede'],['Eversione con elastico','Caviglia e piede'],['Inversione con elastico','Caviglia e piede'],['Equilibrio monopodalico','Caviglia e piede'],['Equilibrio su superficie instabile','Caviglia e piede'],['Star excursion (Y-balance)','Caviglia e piede'],['Short foot','Caviglia e piede'],["Raccolta dell'asciugamano con le dita",'Caviglia e piede'],['Mobilizzazione caviglia al muro','Caviglia e piede'],['Camminata sulle punte','Caviglia e piede'],['Camminata sui talloni','Caviglia e piede'],['Salti sul posto (pogo)','Caviglia e piede'],['Saltelli monopodalici','Caviglia e piede'],['Stretching polpaccio','Caviglia e piede'],['Extrarotazione con elastico','Spalla'],['Extrarotazione su fianco con manubrio','Spalla'],['Intrarotazione con elastico','Spalla'],['Isometria extrarotatori al muro','Spalla'],['Isometria abduttori al muro','Spalla'],['Alzate laterali','Spalla'],['Alzate frontali','Spalla'],['Scaption (alzate sul piano scapolare)','Spalla'],['Shoulder press con manubri','Spalla'],['Landmine press','Spalla'],['Rematore con manubrio','Spalla'],['Rematore con elastico','Spalla'],['Face pull','Spalla'],['Pulley / lat machine','Spalla'],['Trazioni assistite','Spalla'],['Panca con manubri','Spalla'],['Push up (anche facilitato)','Spalla'],['Push up plus','Spalla'],['Serratus punch','Spalla'],['Scapular wall slide','Spalla'],['Wall slide','Spalla'],['Y-T-W prono','Spalla'],['Pendolari di Codman','Spalla'],['Elevazione assistita con bastone','Spalla'],['Extrarotazione assistita con bastone','Spalla'],['Sleeper stretch','Spalla'],['Cross-body stretch','Spalla'],['Bottom-up kettlebell carry','Spalla'],['Dip assistiti','Spalla'],['Flesso-estensione polso con manubrio','Gomito, polso e mano'],['Eccentrico estensori polso','Gomito, polso e mano'],['Eccentrico flessori polso','Gomito, polso e mano'],['Isometria estensori polso','Gomito, polso e mano'],['Prono-supinazione con martello','Gomito, polso e mano'],['Deviazione radio-ulnare con martello','Gomito, polso e mano'],['Tyler twist con barra flessibile','Gomito, polso e mano'],['Curl bicipiti','Gomito, polso e mano'],['Curl a martello','Gomito, polso e mano'],['Estensione tricipiti','Gomito, polso e mano'],['Presa con pallina / theraputty','Gomito, polso e mano'],['Estensione dita con elastico','Gomito, polso e mano'],['Opposizione del pollice','Gomito, polso e mano'],['Scivolamenti tendinei delle dita','Gomito, polso e mano'],['Mobilizzazione polso','Gomito, polso e mano'],['Stretching flessori polso','Gomito, polso e mano'],['Stretching estensori polso','Gomito, polso e mano'],['Wrist roller','Gomito, polso e mano'],['Cat-camel','Rachide lombare'],['Estensioni lombari prono','Rachide lombare'],['Ginocchia al petto','Rachide lombare'],['Rotazioni lombari da supino','Rachide lombare'],['Inclinazione pelvica (pelvic tilt)','Rachide lombare'],['Posizione del bambino','Rachide lombare'],['Flessione da seduto','Rachide lombare'],['Bird dog','Rachide lombare'],['Ponte con marcia','Rachide lombare'],['Superman','Rachide lombare'],['Back extension su panca','Rachide lombare'],['Hip hinge con bastone','Rachide lombare'],['Stacco da terra','Rachide lombare'],['Stacco da terra con kettlebell','Rachide lombare'],['Good morning','Rachide lombare'],['Jefferson curl leggero','Rachide lombare'],['Suitcase carry','Rachide lombare'],['Retrazione cervicale (chin tuck)','Rachide cervicale e dorsale'],['Flessori profondi del collo','Rachide cervicale e dorsale'],['Isometrie cervicali','Rachide cervicale e dorsale'],['Rotazioni cervicali attive','Rachide cervicale e dorsale'],['Inclinazioni laterali cervicali','Rachide cervicale e dorsale'],['Estensione cervicale prono','Rachide cervicale e dorsale'],['Estensione toracica su rullo','Rachide cervicale e dorsale'],['Rotazioni toraciche in quadrupedia','Rachide cervicale e dorsale'],['Open book','Rachide cervicale e dorsale'],['Retrazione scapolare','Rachide cervicale e dorsale'],['Shrug (alzate di spalle)','Rachide cervicale e dorsale'],['Stretching trapezio superiore','Rachide cervicale e dorsale'],['Stretching elevatore della scapola','Rachide cervicale e dorsale'],['Dead bug','Core'],['Plank prono','Core'],['Side plank','Core'],['Side plank su ginocchia','Core'],['Pallof press','Core'],['Hollow hold','Core'],['Curl-up di McGill','Core'],['Crunch','Core'],['Rollout con fitball','Core'],['Mountain climber','Core'],['Woodchop con elastico','Core'],['Farmer carry','Core'],['Respirazione diaframmatica','Core'],["Attivazione trasverso dell'addome",'Core'],['Box jump','Sport e pliometria'],['Drop jump','Sport e pliometria'],['Salto in lungo da fermo','Sport e pliometria'],['Hop monopodalico in avanti','Sport e pliometria'],['Hop laterale','Sport e pliometria'],['Salti su ostacoli','Sport e pliometria'],['Cambi di direzione','Sport e pliometria'],['Corsa a otto','Sport e pliometria'],['Accelerazioni','Sport e pliometria'],['Decelerazioni','Sport e pliometria'],['Skip alto','Sport e pliometria'],['Calciata','Sport e pliometria'],['Scaletta (ladder drill)','Sport e pliometria'],['Lanci con palla medica','Sport e pliometria'],['Cyclette','Generale'],['Camminata','Generale'],['Camminata veloce','Generale'],['Corsa','Generale'],['Corsa intervallata (walk-run)','Generale'],['Tapis roulant','Generale'],['Ellittica','Generale'],['Vogatore','Generale'],['Nuoto','Generale'],['Salita scale','Generale'],['Step aerobico','Generale'],['Salto con la corda','Generale']
 ].map(([name,area],i)=>({id:'lib'+i,name,area,base:true}));
 const TESTS=[
 ['Forza isometrica quadricipite (dinamometro)','kg'],['Forza isometrica ischiocrurali (dinamometro)','kg'],['Forza abduttori anca (dinamometro)','kg'],['Forza adduttori anca (dinamometro)','kg'],
@@ -183,7 +244,8 @@ const TESTS=[
 ['Single leg hop','cm'],['Triple hop','cm'],['Y-Balance anteriore','cm'],['Knee to wall','cm'],['Calf raise test','rip'],['Single leg bridge test','rip'],['Sit to stand 30 s','rip'],['Plank prono (tempo)','s'],
 ['ROM flessione ginocchio','°'],['ROM estensione ginocchio','°'],['ROM flessione spalla','°'],['ROM extrarotazione spalla','°'],
 ['Single leg squat (qualità)','qual'],['Step down (qualità)','qual'],['Arco doloroso','qual'],['Valutazione del cammino','qual'],['Test di Lachman','qual'],['Test di Neer','qual']
-].map(([name,unit])=>({name,unit:unit==='qual'?'':unit,kind:unit==='qual'?'l':'q'}));
+].map(([name,unit])=>({name,unit:unit==='qual'?'':unit,kind:unit==='qual'?'l':'q',grp:unit==='qual'?'Qualitativi':unit==='kg'?'Forza (dinamometro)':unit==='°'?'Mobilità (ROM)':'Funzionali'}));
+const testGroups=()=>['Forza (dinamometro)','Funzionali','Mobilità (ROM)','Qualitativi'].map(g=>[g,TESTS.filter(t=>t.grp===g).map(t=>t.name)]);
 const FEEL=['Meglio di prima','Uguale','Dolore aumentato','Più rigido','Più sciolto','Stanco','Fiducioso','Preoccupato'];
 const RESP=[['meglio','Meglio'],['uguale','Uguale'],['peggio','Peggio']];
 const GLOB=[[3,'+3 molto meglio'],[2,'+2 meglio'],[1,'+1 un po\' meglio'],[0,'0 invariato'],[-1,'−1 un po\' peggio'],[-2,'−2 peggio'],[-3,'−3 molto peggio']];
@@ -326,7 +388,7 @@ function drawChart(el){
 function status(){
   const m={loading:S.slow?'Archivio non ancora raggiungibile…':'Caricamento…',db:'Salvato nel tuo spazio privato',local:'Salvato su questo dispositivo',error:'Archivio non raggiungibile: le modifiche potrebbero non essere salvate'};
   $('#st').textContent=m[S.mode];
-  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===S.view||(S.view==='paziente'&&a.dataset.v==='pazienti'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('header nav a,.tabbar a').forEach(a=>{if(a.dataset.v===S.view||(S.view==='paziente'&&a.dataset.v==='pazienti'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 function render(){
   chartRO.disconnect();
@@ -336,6 +398,8 @@ function render(){
   app.querySelectorAll('.ch').forEach(el=>{el._c=CH[el.dataset.c];drawChart(el);chartRO.observe(el)});
   $('#dl-ex').innerHTML=allEx().map(e=>`<option value="${esc(e.name)}">`).join('');
   status();
+  $('#fab').classList.toggle('on',S.view==='pazienti'||(S.view==='paziente'&&!!S.patients[S.pid]));
+  $('#fab').setAttribute('aria-label',S.view==='paziente'?'Nuova seduta':'Nuovo paziente');
 }
 const CH={};
 
@@ -353,8 +417,9 @@ function vPatients(){
   <button class="btn pri" data-act="newP">Nuovo paziente</button></div>
   ${list.length?`<div class="grid">${list.map(({p,l})=>{
     const ss=sessOf(p.id),pv=ss.slice(-10).map(s=>s.painPre).filter(v=>v!=null);
-    return `<button class="card" data-act="openP" data-id="${esc(p.id)}"><div class="code">${esc(p.code)}</div>
-    <div>${esc([p.problem,p.area,p.side&&p.side!=='—'?p.side:''].filter(Boolean).join(' · '))}</div>
+    const pp=ss.filter(s=>s.painPre!=null),dd=pp.length>1?pp[pp.length-1].painPre-pp[0].painPre:null;
+    return `<button class="card" data-act="openP" data-id="${esc(p.id)}"><div class="chead"><span class="av" style="background:${AREA_COL[p.area]||'#4b5d63'}">${esc((p.code.match(/\d+/)||[p.code.slice(0,2)])[0].slice(-3))}</span><div style="flex:1"><div class="code">${esc(p.code)}</div><div class="mut small">${esc([p.area,p.side&&p.side!=='—'?p.side:''].filter(Boolean).join(' · '))}</div></div>${dd!=null&&dd!==0?`<span class="chip ${dd<0?'good':'bad'}">Dolore ${dd<0?'↓':'↑'} ${Math.abs(dd)}</span>`:''}</div>
+    <div style="margin-top:6px">${esc(p.problem||'')}</div>
     <div class="mut small">${l?'Ultima seduta '+esc(fds(l.date))+' · '+ss.length+' sedute':'Nessuna seduta'}${p.demo?' · esempio':''}</div>
     ${pv.length?`<div class="spark" aria-label="Dolore a inizio seduta, ultime sedute">${pv.map(v=>`<i style="height:${Math.max(4,v*10)}%" title="${v}"></i>`).join('')}</div><div class="mut small">Dolore a inizio seduta, ultime ${pv.length}</div>`:''}
     </button>`}).join('')}</div>`:`<p class="mut">Nessun paziente ${S.arch?'dimesso':'in cura'}${q?' corrisponde alla ricerca':''}.</p>`}`;
@@ -391,7 +456,7 @@ function vPatient(){
   const qSum=qNames.map(n=>{const v=ss.flatMap(s=>(s.qs||[]).filter(q=>q.name===n).map(q=>({d:s.date,v:q.score})));const k=qInfo(n),a=v[0],b=v[v.length-1],d=b.v-a.v,good=k?(k.better==='low'?d<0:d>0):null;return {n,a,b,d,good,c:v.length,mic:k?.mic}});
   const qual=ss.flatMap(s=>(s.tests||[]).filter(t=>t.kind==='l'&&t.name).map(t=>({d:s.date,t}))).reverse().slice(0,8);
   return `<button class="lnk" data-act="go" data-v="pazienti">← Tutti i pazienti</button>
-  <div class="phead"><div><h2>${esc(p.code)}</h2><p>${esc([p.problem,p.area,p.side&&p.side!=='—'?'lato '+p.side:''].filter(Boolean).join(' · '))}</p>
+  <div class="phead"><div><h2><span class="av" style="background:${AREA_COL[p.area]||'#4b5d63'}">${esc((p.code.match(/\d+/)||[p.code.slice(0,2)])[0].slice(-3))}</span>${esc(p.code)}</h2><p>${esc([p.problem,p.area,p.side&&p.side!=='—'?'lato '+p.side:''].filter(Boolean).join(' · '))}</p>
   <p class="mut small">${p.start?'In carico dal '+esc(fd(p.start)):''}${p.goal?' · Obiettivo: '+esc(p.goal):''}${p.archived?' · Dimesso':''}${p.demo?' · Dati di esempio':''}</p>${p.note?`<p class="small" style="margin-top:4px">${esc(p.note)}</p>`:''}</div>
   <div class="acts"><button class="btn pri" data-act="newS">Nuova seduta</button><button class="btn" data-act="editP">Modifica</button><button class="btn" data-act="archP">${p.archived?'Riprendi in cura':'Dimetti'}</button><button class="btn ghost" data-act="delP">Elimina</button></div></div>
   ${ss.length?`<div class="kpis">
@@ -432,10 +497,10 @@ function sessCard(s,p){
 }
 
 function vExercises(){
-  const q=norm(S.exQ),list=allEx().filter(e=>!q||norm(e.name+' '+e.area).includes(q));
+  const q=norm(S.exQ),list=allEx().filter(e=>(!q||norm(e.name+' '+e.area).includes(q))&&(!S.exA||e.area===S.exA));
   const areas=[...new Set([...AREAS,...list.map(e=>e.area||'Altro')])];
-  return `<div class="bar"><input class="grow" id="exq" type="search" placeholder="Cerca esercizio" value="${esc(S.exQ)}" aria-label="Cerca esercizio"><span class="mut small">${allEx().length} esercizi, di cui ${Object.keys(S.exercises).length} tuoi</span></div>
-  <form class="panel" id="exAdd" style="margin-bottom:20px"><h3>Aggiungi un esercizio tuo</h3><div class="two"><label>Nome<input id="exn" required placeholder="Es. Squat su panca"></label><label>Distretto<input id="exa" list="dl-areas" placeholder="Es. Ginocchio"></label></div><div><button class="btn pri" type="submit">Aggiungi all'archivio</button></div></form>
+  return `<div class="tags" style="margin-bottom:12px"><button class="tag" data-act="exa" data-v="" aria-pressed="${!S.exA}">Tutti</button>${AREAS.map(a=>`<button class="tag" data-act="exa" data-v="${esc(a)}" aria-pressed="${S.exA===a}">${esc(a)}</button>`).join('')}</div><div class="bar"><input class="grow" id="exq" type="search" placeholder="Cerca esercizio" value="${esc(S.exQ)}" aria-label="Cerca esercizio"><span class="mut small">${allEx().length} esercizi, di cui ${Object.keys(S.exercises).length} tuoi</span></div>
+  <form class="panel" id="exAdd" style="margin-bottom:20px"><h3>Aggiungi un esercizio tuo</h3><div class="two"><label>Nome<input id="exn" required placeholder="Es. Squat su panca"></label><label>Distretto<select id="exa"><option value="">Scegli…</option>${AREAS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label></div><div><button class="btn pri" type="submit">Aggiungi all'archivio</button></div></form>
   ${areas.map(a=>{const l=list.filter(e=>(e.area||'Altro')===a);return l.length?`<section class="area"><h3>${esc(a)}</h3><div class="exl">${l.map(e=>`<div class="exi"><span>${esc(e.name)}</span>${e.base?'<span class="mut small">base</span>':`<button class="x" data-act="delE" data-id="${esc(e.id)}" aria-label="Elimina ${esc(e.name)}">×</button>`}</div>`).join('')}</div></section>`:''}).join('')||'<p class="mut">Nessun esercizio trovato.</p>'}`;
 }
 
@@ -462,9 +527,9 @@ function drawPatientForm(){
   <p class="note small">Usa un codice al posto di nome e cognome. Il collegamento tra codice e persona tienilo nel tuo gestionale, fuori da qui.</p>
   <form id="pf" style="display:grid;gap:14px">
   <div class="two"><label>Codice paziente<input id="f-code" data-f="code" required placeholder="Es. P-014" value="${esc(F.code)}"></label><label>Presa in carico<input type="date" id="f-start" data-f="start" value="${esc(F.start)}"></label></div>
-  <label>Problema<input id="f-problem" data-f="problem" placeholder="Es. Ricostruzione LCA, tendinopatia achillea" value="${esc(F.problem)}"></label>
-  <div class="two"><label>Distretto<input id="f-area" data-f="area" list="dl-areas" value="${esc(F.area)}"></label><label>Lato interessato<select id="f-side" data-f="side">${['—','Sx','Dx','Bilaterale'].map(v=>`<option ${v===F.side?'selected':''}>${v}</option>`).join('')}</select></label></div>
-  <label>Obiettivo<input id="f-goal" data-f="goal" placeholder="Es. ritorno alla corsa" value="${esc(F.goal)}"></label>
+  <div class="two"><label>Distretto<select id="f-area" data-f="area" data-redraw="1"><option value="">Scegli…</option>${AREAS.map(a=>`<option ${a===F.area?'selected':''}>${esc(a)}</option>`).join('')}${F.area&&!AREAS.includes(F.area)?`<option selected>${esc(F.area)}</option>`:''}</select></label><label>Lato interessato<select id="f-side" data-f="side">${['—','Sx','Dx','Bilaterale'].map(v=>`<option ${v===F.side?'selected':''}>${v}</option>`).join('')}</select></label></div>
+  <label>Problema${pick('f-problem','data-f="problem"',F.area&&PROBLEMS[F.area]?[[F.area,PROBLEMS[F.area]]]:AREAS.filter(a=>PROBLEMS[a]).map(a=>[a,PROBLEMS[a]]),F.problem,F.area?'Scegli il problema…':'Scegli il problema (o prima il distretto)…',F._c_problem)}</label>
+  <label>Obiettivo${pick('f-goal','data-f="goal"',[['Obiettivi frequenti',GOALS]],F.goal,'Scegli l\'obiettivo…',F._c_goal)}</label>
   <label>Note<textarea id="f-note" data-f="note">${esc(F.note)}</textarea></label>
   <div class="foot"><button type="button" class="btn" data-act="close">Annulla</button><button type="submit" class="btn pri">Salva</button></div></form>`;
 }
@@ -478,14 +543,14 @@ function sessionForm(pid,s,dup){
   drawSessionForm();openSheet();
 }
 function scale(k,label,lo,hi){
-  const v=F[k],set=v!=null;
-  return `<div class="scale ${set?'':'unset'}" id="sc-${k}"><div class="top"><label for="f-${k}" style="display:block">${label}</label><output id="o-${k}">${set?v:'–'}</output></div>
-  <input type="range" id="f-${k}" data-scale="${k}" min="0" max="10" step="1" value="${set?v:5}">
-  <div class="ends"><span>0 ${lo}</span><button type="button" class="lnk small" data-act="clr" data-k="${k}">Non rilevato</button><span>10 ${hi}</span></div></div>`;
+  const v=F[k];
+  return `<div class="scale" id="sc-${k}"><div class="top"><span>${label}</span><output id="o-${k}">${v!=null?v:'–'}</output></div>
+  <div class="nums" role="group" aria-label="${label}">${Array.from({length:11},(_,n)=>`<button type="button" data-act="sc" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join('')}</div>
+  <div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`;
 }
 function exRows(){
   return F.ex.map((e,i)=>{const pv=e.name?prevEx(F.pid,e.name,F.id,F.date):null;
-  return `<div class="row"><div class="rg"><label class="nm">Esercizio<input id="ex-${i}-name" list="dl-ex" data-row="ex" data-i="${i}" data-k="name" value="${esc(e.name)}" placeholder="Scegli o scrivi"></label>
+  return `<div class="row"><div class="rg"><label class="nm">Esercizio${pick('ex-'+i+'-name','data-row="ex" data-i="'+i+'" data-k="name"',exGroups(),e.name,'Scegli l\'esercizio…',e.custom)}</label>
   <label>Serie<input id="ex-${i}-sets" inputmode="numeric" data-row="ex" data-i="${i}" data-k="sets" value="${esc(e.sets)}"></label>
   <label>Rip<input id="ex-${i}-reps" inputmode="text" data-row="ex" data-i="${i}" data-k="reps" value="${esc(e.reps)}"></label>
   <label>Kg<input id="ex-${i}-kg" inputmode="decimal" data-row="ex" data-i="${i}" data-k="kg" value="${esc(e.kg)}"></label>
@@ -496,7 +561,7 @@ function exRows(){
 function testRows(){
   const side=S.patients[F.pid]?.side;
   return F.tests.map((t,i)=>{const l=t.kind==='q'?lsi(t,side):null;
-  return `<div class="row"><div class="rt"><label>Test<input id="t-${i}-name" list="dl-tests" data-row="tests" data-i="${i}" data-k="name" value="${esc(t.name)}" placeholder="Scegli o scrivi"></label>
+  return `<div class="row"><div class="rt"><label>Test${pick('t-'+i+'-name','data-row="tests" data-i="'+i+'" data-k="name"',testGroups(),t.name,'Scegli il test…',t.custom)}</label>
   <label class="kd">Tipo<select id="t-${i}-kind" data-row="tests" data-i="${i}" data-k="kind"><option value="q" ${t.kind==='q'?'selected':''}>Numerico</option><option value="l" ${t.kind==='l'?'selected':''}>Qualitativo</option></select></label>
   <button type="button" class="x" data-act="rmT" data-i="${i}" aria-label="Togli test">×</button></div>
   ${t.kind==='q'?`<div class="rq"><label>Sinistra<input id="t-${i}-sx" inputmode="decimal" data-row="tests" data-i="${i}" data-k="sx" value="${esc(t.sx)}"></label><label>Destra<input id="t-${i}-dx" inputmode="decimal" data-row="tests" data-i="${i}" data-k="dx" value="${esc(t.dx)}"></label><label>Unità<input id="t-${i}-unit" data-row="tests" data-i="${i}" data-k="unit" value="${esc(t.unit)}" placeholder="kg, cm…"></label></div>
@@ -504,9 +569,19 @@ function testRows(){
   :`<div class="two"><label>Esito<input id="t-${i}-esito" list="dl-esito" data-row="tests" data-i="${i}" data-k="esito" value="${esc(t.esito)}"></label></div>`}
   <input id="t-${i}-note" data-row="tests" data-i="${i}" data-k="note" value="${esc(t.note)}" placeholder="Note" aria-label="Note test"></div>`}).join('')||'<p class="mut small">Nessun test in questa seduta.</p>';
 }
+function exGroups(){
+  const pa=S.patients[F?.pid]?.area,ex=allEx(),areas=[...new Set([...AREAS,...ex.map(e=>e.area||'Altro')])];
+  if(pa&&areas.includes(pa))areas.splice(areas.indexOf(pa),1),areas.unshift(pa);
+  return areas.map(a=>[a,ex.filter(e=>(e.area||'Altro')===a).map(e=>e.name)]).filter(g=>g[1].length);
+}
+const qGroup=n=>/ODI|Roland|STarT/.test(n)?'Rachide lombare':/NDI/.test(n)?'Rachide cervicale':/DASH|SPADI/.test(n)?'Arto superiore':/KOOS|HOOS|LEFS|VISA-P/.test(n)?'Ginocchio e anca':/FAAM|CAIT|VISA-A/.test(n)?'Caviglia e piede':/TSK|FABQ|PCS|PSEQ|CSI|Örebro|PHQ|GAD|DASS/.test(n)?'Paura del movimento e aspetti psicologici':'Sonno e scale generali';
+function qGroups(){
+  const n=[...Object.keys(CALC).filter(multi),...QS.map(q=>q.name)];
+  return ['Rachide lombare','Rachide cervicale','Arto superiore','Ginocchio e anca','Caviglia e piede','Paura del movimento e aspetti psicologici','Sonno e scale generali'].map(g=>[g,n.filter(x=>qGroup(x)===g)]).filter(g=>g[1].length);
+}
 function qRows(){
   return F.qs.map((q,i)=>{const k=qInfo(q.name),sc=num(q.score),bad=k&&sc!=null&&(sc<k.min||sc>k.max);
-  return `<div class="row"><div class="rt"><label>Questionario<input id="q-${i}-name" list="dl-qs" data-row="qs" data-i="${i}" data-k="name" value="${esc(q.name)}" placeholder="Scegli o scrivi"></label>
+  return `<div class="row"><div class="rt"><label>Questionario${pick('q-'+i+'-name','data-row="qs" data-i="'+i+'" data-k="name"',qGroups(),q.name,'Scegli il questionario…',q.custom)}</label>
   ${multi(q.name)?'<span></span>':`<label class="kd">Punteggio<input id="q-${i}-score" inputmode="decimal" data-row="qs" data-i="${i}" data-k="score" value="${esc(q.score)}"></label>`}
   <button type="button" class="x" data-act="rmQ" data-i="${i}" aria-label="Togli questionario">×</button></div>
   <p class="hint" id="q-${i}-hint">${multi(q.name)?'Inserisci le risposte: al salvataggio diventano i punteggi delle singole scale':esc(q.name?qHint(k):'')}${bad?' · <b>fuori scala</b>':''}</p>
@@ -610,7 +685,7 @@ async function undemo(){
 /* ---------- eventi ---------- */
 function go(v){S.view=v;if(v!=='paziente'&&location.hash!=='#'+v)location.hash=v;render();scrollTo(0,0)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['pazienti','esercizi','backup'].includes(h)&&S.view!==h&&!(S.view==='paziente'&&h==='pazienti')){S.view=h;render()}});
-document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();S.pid=null;go(a.dataset.v)});
+document.querySelectorAll('header nav,.tabbar').forEach(n=>n.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();S.pid=null;go(a.dataset.v)}));
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;setTimeout(saveDraft,0);
@@ -618,6 +693,7 @@ document.addEventListener('click',async e=>{
   const p=S.patients[S.pid];
   switch(a){
   case 'go':S.pid=null;go(b.dataset.v);break;
+  case 'exa':S.exA=b.dataset.v;render();break;
   case 'arch':S.arch=b.dataset.v==='1';render();break;
   case 'newP':patientForm(null);break;
   case 'openP':S.pid=id;S.exSel='';S.testSel='';S.qSel='';go('paziente');break;
@@ -630,6 +706,9 @@ document.addEventListener('click',async e=>{
   case 'delS':{const s=S.sessions[id];await del('sessions',id);toast('Seduta del '+fds(s.date)+' eliminata',()=>put('sessions',s));break}
   case 'delE':{const x=S.exercises[id];await del('exercises',id);toast(x.name+' tolto dall\'archivio',()=>put('exercises',x));break}
   case 'close':closeSheet();break;
+  case 'sc':{const k=b.dataset.k,n=+b.dataset.v;F[k]=F[k]===n?null:n;$('#o-'+k).textContent=F[k]==null?'–':F[k];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===F[k]));break}
+  case 'unc':{const el=$('#'+b.dataset.pid);if(!el)break;if(el.dataset.f){F[el.dataset.f]='';F['_c_'+el.dataset.f]=false;drawPatientForm()}else{const r=F[el.dataset.row][+el.dataset.i];r.name='';r.custom=false;redrawRows(ROWKEY[el.dataset.row])}break}
+  case 'fab':{if(S.view==='paziente'&&S.patients[S.pid])sessionForm(S.pid,null);else patientForm(null);break}
   case 'clr':F[b.dataset.k]=null;$('#sc-'+b.dataset.k).classList.add('unset');$('#o-'+b.dataset.k).textContent='–';break;
   case 'resp':F.resp=F.resp===b.dataset.v?'':b.dataset.v;b.parentNode.querySelectorAll('[data-act=resp]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===F.resp));break;
   case 'feel':{const v=b.dataset.v,k=F.feel.indexOf(v);if(k<0)F.feel.push(v);else F.feel.splice(k,1);b.setAttribute('aria-pressed',k<0);break}
@@ -675,6 +754,7 @@ app.addEventListener('submit',e=>{
 
 shc.addEventListener('input',e=>{
   const t=e.target;if(!F)return;setTimeout(saveDraft,0);
+  if(t.value==='__altro')return;
   if(t.dataset.f){F[t.dataset.f]=t.dataset.f==='glob'?(t.value===''?null:+t.value):t.value}
   else if(t.dataset.scale){const k=t.dataset.scale;F[k]=+t.value;$('#o-'+k).textContent=t.value;$('#sc-'+k).classList.remove('unset')}
   else if(t.dataset.row){const r=F[t.dataset.row][+t.dataset.i];r[t.dataset.k]=t.value;
@@ -682,6 +762,11 @@ shc.addEventListener('input',e=>{
 });
 shc.addEventListener('change',e=>{
   const t=e.target;if(!F)return;setTimeout(saveDraft,0);
+  if(t.dataset.pick&&t.value==='__altro'){
+    if(t.dataset.f){F[t.dataset.f]='';F['_c_'+t.dataset.f]=true;drawPatientForm()}
+    else{const r=F[t.dataset.row][+t.dataset.i];r[t.dataset.k]='';r.custom=true;redrawRows(ROWKEY[t.dataset.row])}
+    const n=$('#'+t.id);if(n)n.focus();return}
+  if(t.dataset.redraw){F[t.dataset.f]=t.value;drawPatientForm();return}
   if(t.dataset.qi!=null){const i=+t.dataset.qi,q=F.qs[i],c=CALC[q.name];q.items[+t.dataset.j]=t.value===''?null:+t.value;
     if(!multi(q.name)){const v=c.out(q.items)[0][1];q.score=v==null?'':String(r1(v));const sc=$('#q-'+i+'-score');if(sc)sc.value=q.score}
     $('#q-'+i+'-calc').innerHTML=calcOut(q);return}
@@ -699,15 +784,15 @@ shc.addEventListener('submit',async e=>{
   if(F.kind==='patient'){
     const code=F.code.trim();if(!code)return;
     if(Object.values(S.patients).some(p=>p.id!==F.id&&norm(p.code)===norm(code))){toast('Esiste già un paziente con questo codice');return}
-    const {kind,...o}=F;const rec={...o,code,id:o.id||uid(),createdAt:o.createdAt||now,updatedAt:now,archived:!!o.archived};
+    const {kind,_c_problem,_c_goal,...o}=F;const rec={...o,code,id:o.id||uid(),createdAt:o.createdAt||now,updatedAt:now,archived:!!o.archived};
     closeSheet();await put('patients',rec);if(!o.id){S.pid=rec.id;go('paziente')}
     toast(o.id?'Paziente aggiornato':'Paziente creato');
   }else{
     if(!F.date){toast('Inserisci la data');return}
     const {kind,...o}=F;
     const rec={...o,id:o.id||uid(),createdAt:o.createdAt||now,updatedAt:now,
-      ex:o.ex.filter(x=>x.name.trim()).map(x=>({name:x.name.trim(),sets:String(x.sets??'').trim(),reps:String(x.reps??'').trim(),kg:String(x.kg??'').trim().replace(',','.'),note:String(x.note??'').trim()})),
-      tests:o.tests.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim()})),
+      ex:o.ex.filter(x=>(x.name||'').trim()).map(x=>({name:x.name.trim(),sets:String(x.sets??'').trim(),reps:String(x.reps??'').trim(),kg:String(x.kg??'').trim().replace(',','.'),note:String(x.note??'').trim()})),
+      tests:o.tests.filter(x=>x.name.trim()).map(({custom,...x})=>({...x,name:x.name.trim()})),
       qs:(o.qs||[]).flatMap(x=>multi(x.name)?CALC[x.name].out(x.items||[]).filter(k=>k[1]!=null).map(([n,v],j)=>({name:n,score:r1(v),note:'Calcolato dalle risposte'+(x.note?' · '+x.note.trim():''),...(j===0?{items:x.items,from:x.name}:{})})):[x])
         .filter(x=>x.name.trim()&&num(x.score)!=null).map(x=>({name:x.name.trim(),score:num(x.score),note:String(x.note||'').trim(),...(x.items&&x.items.some(v=>v!=null)?{items:x.items}:{}),...(x.from?{from:x.from}:{})}))};
     closeSheet();await put('sessions',rec);toast(o.id?'Seduta aggiornata':'Seduta salvata');
@@ -716,6 +801,7 @@ shc.addEventListener('submit',async e=>{
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 
+$('#today').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
 $('#dl-areas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');
 $('#dl-qs').innerHTML=[...Object.keys(CALC).filter(multi).map(name=>({name})),...QS].map(q=>`<option value="${esc(q.name)}">`).join('');
 $('#dl-tests').innerHTML=TESTS.map(t=>`<option value="${esc(t.name)}">`).join('');
